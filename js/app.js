@@ -12,6 +12,12 @@
   // ---------- The figure: one photo, three clickable zones (SVG coordinates match the 1254x1159 portrait) ----------
   // The head splits at the centre of the face (x 650); the body starts at the chin line (y 585).
   // No outlines: each zone is the same photo recoloured in its discipline colour, cut on those two lines.
+  // Line icons for the three zone cards on Home: a chip, a pen nib, a warehouse with racking.
+  const TRIO_ICON = {
+    system: '<rect x="6" y="6" width="12" height="12" rx="2.2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/><path d="M9.5 2.5v3.5M14.5 2.5v3.5M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/>',
+    creative: '<path d="M12 21.5 7.5 14 12 2.5 16.5 14z"/><path d="M12 2.5v9"/><circle cx="12" cy="13" r="1.5"/><path d="M8.5 21.5h7"/>',
+    operations: '<path d="M2.5 21.5V8.5L12 3l9.5 5.5v13"/><path d="M6.5 21.5v-9h11v9M6.5 15.5h11M6.5 18.5h11"/><path d="M10 12.5v3M14 15.5v3"/>'
+  };
   const ZONES = {
     system:     { x: 0,   y: 0,   w: 650,  h: 585, lx: 40,   ly: 70,   anchor: "start" },
     creative:   { x: 650, y: 0,   w: 604,  h: 585, lx: 1214, ly: 70,   anchor: "end" },
@@ -42,11 +48,14 @@
   }
 
   // ---------- Shared pieces ----------
-  // Project card: title, description, tools, disciplines; a band in the project's discipline colours runs along the top.
+  // Project card in the zone-card language: monogram in a metal ring, status, title, description, and the
+  // disciplines as coloured tags; a hairline in the project's discipline colours runs along the top.
   function card(p) {
-    const bands = p.disciplines.map(d => `<i class="band-${d}"></i>`).join("");
-    return `<a class="pj-card pj-${p.disciplines[0]} reveal" href="#/project/${esc(p.id)}">
-      <span class="pj-bands" aria-hidden="true">${bands}</span>
+    const mark = p.title.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    const col = p.disciplines.map(d => `var(--c-${d})`), line = (col.length > 1 ? col : [col[0], col[0]]).join(",");
+    return `<a class="pj-card pj-${p.disciplines[0]} reveal" style="--line:linear-gradient(90deg,${line})" href="#/project/${esc(p.id)}">
+      <span class="pj-glow" aria-hidden="true"></span>
+      <span class="pj-top"><span class="pj-mono" aria-hidden="true">${esc(mark)}</span></span>
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.description)}</p>
       ${p.tools && p.tools.length ? `<span class="pj-tools"><span class="pj-label">Built with</span><span>${p.tools.map(esc).join(", ")}</span></span>` : ""}
@@ -84,7 +93,9 @@
         const pick = all.slice(0, 20), rows = [pick.filter((_, i) => i % 2 === 0), pick.filter((_, i) => i % 2)];
         const row = (list, r) => `<span class="trio-row">${[...list, ...list].map((t, i) => `<span class="trio-chip" style="--i:${(i % list.length) + r * 2}">${esc(t)}</span>`).join("")}</span>`;
         return `<a class="trio-item trio-${id} reveal" href="#/${id}" data-zone="${id}">
+        <span class="trio-glow" aria-hidden="true"></span>
         <span class="trio-ticker" aria-hidden="true">${rows.map(row).join("")}</span>
+        <span class="trio-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${TRIO_ICON[id].replace(/<(rect|path|circle)/g, '<$1 pathLength="1"')}</svg></span>
         <h2>${esc(D[id].name)}</h2>
         <p>${esc(D[id].line)}</p>
         <span class="trio-meta">${caps} capabilities · ${work} project${work === 1 ? "" : "s"}</span>

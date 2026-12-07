@@ -8,7 +8,7 @@
   --blue: #3d86ff;
   --green: #1fb57a;
   --edge: rgba(242, 242, 239, .14);
-  --m: clamp(10px, 4vw, 27px);
+  --m: clamp(20px, 4vw, 27px);
   --ease: cubic-bezier(.22, 1, .36, 1);
   /* Motion tokens (tasteskill motion.md) */
   --ease-out: cubic-bezier(.22, 1, .36, 1);
@@ -24,7 +24,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
   margin: 0; color: var(--ink); font-size: 17px; line-height: 1.55;
-  background: radial-gradient(1200px 700px at 70% -10%, #1d1e22 0%, var(--ground) 60%) fixed, var(--ground);
+  background: var(--ground);
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
@@ -67,7 +67,7 @@ code { font-size: .9em; background: var(--surface-2); padding: 1px 6px; border-r
    hit areas. Hover and selection only change layer opacity, so the response is immediate. */
 .figure { position: relative; aspect-ratio: 1254 / 1159; width: 100%; isolation: isolate;
   /* The photo is cut at the waist: fade its bottom into the background so the cut never shows. */
-  -webkit-mask: linear-gradient(#000 86%, transparent 100%); mask: linear-gradient(#000 86%, transparent 100%); }
+  -webkit-mask: linear-gradient(#000 86%, transparent 100%); mask: linear-gradient(#000 86%, transparent 100%); } /* taste-skill-ignore: fades the photo cut, a picture treatment */
 .figure > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .figure .hit { overflow: visible; }
 .photo { pointer-events: none; }
@@ -126,112 +126,58 @@ body[data-hover="operations"] .figure:not([data-active="operations"]) .wash:not(
   --card-in: calc((100cqi - 32px) / 3 - 50px); /* a card's content width; the cards can't be containers or subgrid stops working */ }
 /* From Uiverse.io by Javierrocadev - https://uiverse.io/Javierrocadev/plastic-turtle-87
    MIT License, Copyright (c) Javierrocadev (Javier Roca)
-   Recreated without Tailwind for the three zone cards, in the site's dark theme: the band is the zone colour,
-   the avatar holds the zone icon, the button is a zone-tinted pill. Rows are shared across the cards (subgrid),
+   Recreated without Tailwind for the three zone cards, in the site's dark theme, flat: the band is the zone colour,
+   the button is a pill in that colour. Rows are shared across the cards (subgrid),
    so titles, lines and buttons align even when one title wraps. The figure's zone hover plays the same state. */
 .trio-item {
   --c: var(--ink);
   --band: 4.25rem;
   position: relative; overflow: hidden; isolation: isolate;
-  display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 7px; justify-items: center; text-align: center;
-  padding: 24px 24px 22px; border-radius: 18px; text-decoration: none;
-  background: linear-gradient(180deg, #18191c, #111214 85%);
-  border: 1px solid rgba(255, 255, 255, .07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 30px 60px -32px rgba(0, 0, 0, .85);
+  display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 8px; justify-items: start; text-align: left;
+  padding: calc(var(--band) + 24px) 28px 26px; border-radius: 18px; text-decoration: none;
+  background: var(--surface);
 }
 .trio-item::before {
   content: ""; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: var(--band);
   border-radius: 18px 18px 0 0;
-  /* a deep band in the zone colour, light to dark like the original sky-to-orange, finished with a
-     hairline of the same colour along its lower edge */
-  background:
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 75%, #fff) 50%, transparent) 0 calc(var(--band) - 1px) / 100% 1px no-repeat,
-    linear-gradient(to bottom left, color-mix(in srgb, var(--c) 52%, #111214), color-mix(in srgb, var(--c) 20%, #111214) 55%, color-mix(in srgb, var(--c) 5%, #111214)) top / 100% var(--band) no-repeat,
-    color-mix(in srgb, var(--c) 5%, #131417);
-  transition: height .5s, border-radius .5s;
+  /* a flat band in the zone colour; on hover it grows into a faint field of that colour */
+  background: color-mix(in srgb, var(--c) 34%, var(--surface));
+  transition: height .5s var(--ease-out), background-color .5s;
 }
-/* The icon sits in a metal ring: a thin conic border in the zone colour, cut out of the band by a dark halo. */
-.trio-avatar {
-  display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%;
-  color: color-mix(in srgb, var(--c) 80%, #fff);
-  border: 1px solid transparent;
-  background:
-    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 16%, #1b1c20), #121316 70%) padding-box,
-    conic-gradient(from 210deg, color-mix(in srgb, var(--c) 85%, #fff), color-mix(in srgb, var(--c) 15%, transparent) 35%, color-mix(in srgb, var(--c) 70%, #fff) 60%, color-mix(in srgb, var(--c) 15%, transparent) 85%, color-mix(in srgb, var(--c) 85%, #fff)) border-box;
-  box-shadow: 0 0 0 4px #151619, 0 10px 24px -10px rgba(0, 0, 0, .9);
-  transition: all .5s;
-}
-.trio-avatar svg { width: 26px; height: 26px; }
-.trio-item h2, .trio-item p, .trio-meta { transition: all .5s; }
-.trio-item h2 { font-size: clamp(19px, 1.5vw, 22px); font-weight: 600; letter-spacing: .005em; color: var(--ink); margin-top: 8px; }
-.trio-item p { color: var(--muted); font-size: 15px; line-height: 1.55; max-width: 44ch; text-wrap: balance; }
-/* small capitals over a hairline that fades out at both ends */
-.trio-meta {
-  padding-top: 12px; margin-top: 4px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .14), transparent) top center / 70% 1px no-repeat;
-  color: color-mix(in srgb, var(--c) 45%, var(--muted)); font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
-}
+.trio-item h2, .trio-item p, .trio-meta { transition: transform .5s var(--ease-out), color .5s; }
+.trio-item h2 { font-size: clamp(22px, 1.9vw, 28px); font-weight: 600; letter-spacing: -.01em; line-height: 1.15; color: var(--ink); }
+.trio-item p { color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 44ch; }
+.trio-meta { margin-top: 4px; color: color-mix(in srgb, var(--c) 55%, var(--muted)); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .trio-btn {
-  align-self: end; margin-top: 10px; padding: .6rem 1.3rem; border-radius: 999px;
-  background: transparent; color: color-mix(in srgb, var(--c) 80%, #fff);
-  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
-  font-weight: 600; font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
-  transition: all .5s;
+  align-self: end; margin-top: 12px; padding: .65rem 1.3rem; border-radius: 999px;
+  background: var(--c); color: var(--ground); font-weight: 700; font-size: 15px;
+  transition: transform var(--t-hover) var(--ease-out);
 }
-.trio-btn:hover { transform: scale(1.04); letter-spacing: .28em; background: color-mix(in srgb, var(--c) 14%, transparent); border-color: color-mix(in srgb, var(--c) 80%, transparent); }
+.trio-item:hover .trio-btn { transform: translateX(4px); }
 .trio-system { --c: var(--gold); } .trio-creative { --c: var(--blue); } .trio-operations { --c: var(--green); }
-/* Pointer layer on top of the Uiverse motion: the card tilts toward the pointer, a soft light in the zone
-   colour follows it, the border catches that light, and the icon redraws itself line by line. */
+/* Pointer layer: the card tilts toward the pointer. */
 .trio { perspective: 1100px; }
-.trio-item::after {
-  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0;
-  /* the light under the pointer, and a sheen that sweeps across once per hover */
-  background:
-    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
-    linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .07) 50%, transparent 62%);
-  background-size: 100% 100%, 250% 100%; background-position: 0 0, 150% 0; background-repeat: no-repeat;
-  transition: opacity .4s var(--ease-out);
-}
-.trio-glow {
-  position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0;
-  background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c) 80%, #fff), transparent 70%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  transition: opacity .4s var(--ease-out);
-}
-.trio-item:hover::after, .trio-item:hover .trio-glow { opacity: 1; }
-.trio-avatar svg * { stroke-dasharray: 1; stroke-dashoffset: 0; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* beats the reveal's "transform: none" once the card is in */
   .js .trio .trio-item.reveal.pre.in:hover, .trio .trio-item:not(.pre):hover {
     transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform .25s var(--ease-out), border-color .3s;
   }
-  .trio-item:hover .trio-avatar svg * { animation: trio-draw .9s var(--ease-out) backwards; }
-  .trio-item:hover::after { animation: trio-sheen 1.3s var(--ease-out) .1s backwards; }
-  .trio-item:hover .trio-avatar svg :nth-child(2) { animation-delay: .12s; }
-  .trio-item:hover .trio-avatar svg :nth-child(3) { animation-delay: .24s; }
-  .trio-item:hover .trio-avatar svg :nth-child(4) { animation-delay: .36s; }
 }
-@keyframes trio-draw { from { stroke-dashoffset: 1; } }
-@keyframes trio-sheen { from { background-position: 0 0, 150% 0; } to { background-position: 0 0, -50% 0; } }
-/* Band ticker: once the badge has moved to the corner, the band fills with the zone's capabilities.
+/* Band ticker: on hover the band fills with the zone's capabilities.
    The chips pop in one by one, then the two rows drift in opposite directions. */
 .trio-ticker {
-  position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: var(--band); padding-left: 74px;
+  position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: var(--band);
   display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden; pointer-events: none;
-  -webkit-mask: linear-gradient(90deg, transparent 64px, #000 104px, #000 82%, transparent);
-  mask: linear-gradient(90deg, transparent 64px, #000 104px, #000 82%, transparent);
   opacity: 0; transition: opacity .3s var(--ease-out);
 }
 .trio-row { display: flex; gap: 6px; padding-right: 6px; width: max-content; animation: trio-marquee 26s linear infinite paused; }
 .trio-row + .trio-row { animation-direction: reverse; margin-left: -48px; }
 .trio-chip {
   flex: none; padding: 3px 10px; border-radius: 999px; white-space: nowrap;
-  font-size: 11px; font-weight: 500; letter-spacing: .02em; line-height: 1.4;
-  color: color-mix(in srgb, var(--c) 25%, #fff);
-  background: rgba(10, 11, 13, .38); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-size: 13px; font-weight: 500; line-height: 1.4;
+  color: var(--ink);
+  background: rgba(10, 11, 13, .45);
 }
 :is(.trio-item:hover, .trio-item:focus-visible, body[data-hover="system"] .trio-system, body[data-hover="creative"] .trio-creative, body[data-hover="operations"] .trio-operations) .trio-ticker { opacity: 1; transition-delay: .2s; }
 :is(.trio-item:hover, .trio-item:focus-visible, body[data-hover="system"] .trio-system, body[data-hover="creative"] .trio-creative, body[data-hover="operations"] .trio-operations) .trio-row { animation-play-state: running; }
@@ -240,16 +186,10 @@ body[data-hover="operations"] .figure:not([data-active="operations"]) .wash:not(
 }
 @media (prefers-reduced-motion: reduce) { .trio-row { animation: none; } }
 @keyframes trio-marquee { to { transform: translateX(-50%); } }
-@keyframes trio-chip { from { opacity: 0; transform: translateY(10px) scale(.85); filter: blur(4px); } }
+@keyframes trio-chip { from { opacity: 0; transform: translateY(10px) scale(.85); } }
 .trio-item:is(:hover, :focus-visible)::before,
 body[data-hover="system"] .trio-system::before, body[data-hover="creative"] .trio-creative::before, body[data-hover="operations"] .trio-operations::before {
-  height: 100%; /* the band stays at the top; the rest of the card takes a faint wash of the zone colour */
-}
-.trio-item:is(:hover, :focus-visible) .trio-avatar,
-body[data-hover="system"] .trio-system .trio-avatar, body[data-hover="creative"] .trio-creative .trio-avatar, body[data-hover="operations"] .trio-operations .trio-avatar {
-  /* a small solid badge centred in the band, so it no longer straddles the band's edge */
-  transform: translate(calc(22px - var(--card-in) / 2), -24px) scale(.62);
-  box-shadow: 0 0 0 0 #151619, 0 8px 18px -8px rgba(0, 0, 0, .9);
+  height: 100%; background: color-mix(in srgb, var(--c) 12%, var(--surface)); /* the band grows into a faint field of the zone colour */
 }
 .trio-item:is(:hover, :focus-visible) :is(h2, p, .trio-meta),
 body[data-hover="system"] .trio-system :is(h2, p, .trio-meta), body[data-hover="creative"] .trio-creative :is(h2, p, .trio-meta), body[data-hover="operations"] .trio-operations :is(h2, p, .trio-meta) {
@@ -314,7 +254,7 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 .crumbs a { color: var(--muted); text-decoration: none; padding: 6px 0; transition: color .2s; }
 .crumbs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .crumbs [aria-current] { color: var(--ink); }
-.ws-head h1 { font-size: clamp(44px, 6vw, 96px); letter-spacing: -.045em; }
+.ws-head h1 { font-size: clamp(32px, 6vw, 96px); letter-spacing: -.045em; }
 .ws-system h1 { color: var(--gold); } .ws-creative h1 { color: var(--blue); } .ws-operations h1 { color: var(--green); }
 .ws-system { --c: var(--gold); } .ws-creative { --c: var(--blue); } .ws-operations { --c: var(--green); }
 .ws-block { margin-top: 120px; }
@@ -324,10 +264,10 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 .caps { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cap {
   display: inline-flex; gap: 8px; align-items: center; text-decoration: none; padding: 9px 16px; border-radius: 999px;
-  background: var(--surface); color: var(--muted); font-size: 15px; border: 1px solid transparent; transition: background .2s, color .2s, border-color .2s;
+  background: var(--surface); color: var(--muted); font-size: 15px; border: 0; transition: background .2s, color .2s;
 }
 .cap.has { color: var(--ink); }
-.cap b { font-size: 12px; background: var(--c); color: var(--ground); border-radius: 999px; padding: 0 7px; }
+.cap b { font-size: 13px; background: var(--c); color: var(--ground); border-radius: 999px; padding: 0 7px; }
 .cap:hover { border-color: var(--c); color: var(--ink); }
 .cap.is-on { background: var(--c); color: var(--ground); }
 .cap.is-on b { background: var(--ground); color: var(--c); }
@@ -376,7 +316,7 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 
 /* ---------- Footer ---------- */
 .foot { padding: 160px var(--m) 40px; max-width: 1480px; margin: 0 auto; color: var(--muted); }
-.foot-name { font-size: clamp(64px, 16vw, 240px); font-weight: 800; letter-spacing: -.06em; line-height: .85; color: var(--surface-2); margin-bottom: 24px; }
+.foot-name { font-size: clamp(64px, 16vw, 240px); font-weight: 800; letter-spacing: -.06em; line-height: .85; color: #64666c; margin-bottom: 24px; }
 .foot-links { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; }
 .foot-links a { text-decoration: none; } .foot-links a:hover { color: var(--ink); }
 
@@ -399,7 +339,7 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
   /* Phone: the figure stays large enough to tap; the three sections stack as full-width bands below it. */
   .hero-figure { max-width: none; margin-inline: calc(var(--m) * -0.5); }
   .trio { grid-template-columns: 1fr; gap: 10px; margin-top: 8px; --card-in: calc(100cqi - 38px); }
-  .trio-item { padding: 20px 18px 18px; }
+  .trio-item { --band: 10px; padding: 34px 20px 22px; }
   .connect, .latest { margin-top: 120px; }
   .flow { grid-template-columns: 1fr; gap: 4px; }
   .flow::before { left: 33px; right: auto; top: 30px; bottom: 30px; width: 2px; height: auto; }
@@ -482,7 +422,7 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
        Only the bottom fades into a soft shadow; the sides stay clean. */
     /* Bleeds into the page margin on the left and part of the gap on the right; reaches near the window bottom. */
     .ws-figure { overflow: clip; margin-left: calc(-1 * var(--m)); width: calc(100% + var(--m) + clamp(32px, 5vw, 80px) - 20px); height: calc(100vh - 112px);
-      -webkit-mask: linear-gradient(#000 76%, transparent); mask: linear-gradient(#000 76%, transparent); }
+      -webkit-mask: linear-gradient(#000 76%, transparent); mask: linear-gradient(#000 76%, transparent); } /* taste-skill-ignore: photo fade */
     /* Scrolling down, the colour wash, lamp and tints fade away and the zoomed photo shows in its own colours
        (About uses the same frame; its figure has no selected zone, so its colour photo fades in instead). */
     .ws-figure .wash, .ws-figure .tint { animation: ws-plain linear both; animation-timeline: scroll(root); animation-range: 0 300px; }
@@ -504,7 +444,7 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 @keyframes vt-out { to { opacity: 0; transform: translateY(-10px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
 @keyframes hero-drift { to { transform: translateY(8%) scale(.96); opacity: .5; } }
-@keyframes foot-rise { from { transform: translateY(30%); color: var(--ground); } to { transform: none; color: var(--surface-2); } }
+@keyframes foot-rise { from { transform: translateY(30%); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
@@ -513,7 +453,7 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 
 /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/lucky-donkey-6
    MIT License, Copyright (c) adamgiebl (Adam Giebl)
-   Scoped to .neu-btn. Colours inverted for the dark page: dark button, light shadow below right, black above left. */
+   Scoped to .neu-btn; now a flat light button for the dark page. */
 .neu-btn {
   color: #f2f2ef;
   padding: 0.7em 1.7em;
@@ -521,146 +461,89 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
   border-radius: 0.5em;
   background: #17181b;
   cursor: pointer;
-  border: 1px solid #17181b;
-  transition: all 0.3s;
-  box-shadow: 6px 6px 12px rgba(255, 255, 255, .14), -6px -6px 12px #000;
+  border: 0;
+  background: var(--ink); color: var(--ground);
+  font-weight: 600;
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover);
 }
-.neu-btn:hover {
-  border: 1px solid rgba(255, 255, 255, .35);
-}
-.neu-btn:active {
-  box-shadow: 4px 4px 12px rgba(255, 255, 255, .14), -4px -4px 12px #000;
-}
+.neu-btn:hover { background: #fff; }
+.neu-btn:active { transform: scale(.97); }
 .neu-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
 /* Compact version for the bar. */
-#nav .neu-sm { font-size: 14px; padding: .45em 1.3em; color: #f2f2ef; box-shadow: 3px 3px 8px rgba(255, 255, 255, .14), -3px -3px 8px #000; }
-#nav .neu-sm:active { box-shadow: 2px 2px 8px rgba(255, 255, 255, .14), -2px -2px 8px #000; }
+#nav a.neu-sm { font-size: 15px; padding: .5em 1.3em; color: var(--ground); background: var(--ink); }
+#nav a.neu-sm:hover { background: #fff; color: var(--ground); }
 
 /* ---------- Luxury pass ----------
    One finish for the whole site, matching the zone cards: deep gradient surfaces with hairline borders,
    small capitals with wide tracking for labels, underlines that grow from the centre, thin zone-colour accents. */
 :root {
   --hair: rgba(255, 255, 255, .07);
-  --panel: linear-gradient(180deg, #18191c, #111214 85%);
-  --lift: inset 0 1px 0 rgba(255, 255, 255, .05), 0 30px 60px -32px rgba(0, 0, 0, .85);
-  --tri: linear-gradient(90deg, transparent, rgba(232, 185, 49, .45), rgba(61, 134, 255, .45), rgba(31, 181, 122, .45), transparent);
+  --panel: var(--surface);
+  --lift: none;
 }
 /* Header: deeper glass, closed by a hairline in the three zone colours. */
 .bar { background: rgba(14, 15, 17, .72); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
-.bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--tri); opacity: .55; pointer-events: none; }
 #nav a:not(.nav-cta) {
-  background: linear-gradient(currentColor, currentColor) 50% calc(100% - 3px) / 0 1px no-repeat;
-  transition: color .25s, background-size .35s var(--ease-out);
+  text-decoration: underline 1px transparent; text-underline-offset: 8px;
+  transition: color .25s, text-decoration-color .25s, text-underline-offset .35s var(--ease-out);
 }
-#nav a:not(.nav-cta):hover { background-color: transparent; background-size: calc(100% - 24px) 1px; color: var(--ink); }
-#nav a:not(.nav-cta)[aria-current] { background-size: calc(100% - 24px) 1px; }
+#nav a:not(.nav-cta):hover { background-color: transparent; color: var(--ink); text-decoration-color: currentColor; text-underline-offset: 6px; }
+#nav a:not(.nav-cta)[aria-current] { text-decoration-color: currentColor; text-underline-offset: 6px; }
 /* Small-capital labels and links */
 .link, .foot-links a {
-  text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
-  padding-bottom: 4px; background: linear-gradient(currentColor, currentColor) 50% 100% / 30% 1px no-repeat;
-  transition: background-size .35s var(--ease-out), color .25s;
+  text-decoration: none; font-size: 16px; font-weight: 600;
+  text-decoration: underline 2px transparent; text-underline-offset: 8px;
+  transition: text-decoration-color .25s, text-underline-offset .35s var(--ease-out), color .25s;
 }
-.link:hover, .foot-links a:hover { background-size: 100% 1px; color: var(--ink); }
-.link::after { content: " →"; letter-spacing: 0; display: inline-block; transition: transform .35s var(--ease-out); }
+.link:hover, .foot-links a:hover { text-decoration-color: currentColor; text-underline-offset: 5px; color: var(--ink); }
+.link::after { content: " →"; display: inline-block; transition: transform .35s var(--ease-out); }
 .link:hover::after { transform: translateX(4px); }
-/* Flow: a zone-coloured thread, glowing dots, the open step lifted on a panel. */
-.flow::before { height: 1px; top: 31px; background: linear-gradient(90deg, var(--green), var(--gold), var(--blue), var(--green)); opacity: .35; }
+/* Flow */
 .flow-node:hover { background: rgba(255, 255, 255, .025); }
-.flow-node[aria-selected="true"] { background: var(--panel); box-shadow: inset 0 0 0 1px var(--hair), var(--lift); }
+.flow-node[aria-selected="true"] { background: var(--surface); }
 .flow-dot { border-width: 2px; }
-.flow-node[aria-selected="true"] .flow-dot { box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 16%, transparent), 0 0 22px color-mix(in srgb, currentColor 60%, transparent); }
 .flow-label { font-weight: 600; letter-spacing: .005em; }
-.flow-d { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.flow-d { font-size: 14px; font-weight: 500; }
 .flow-panel {
-  position: relative; overflow: hidden; border: 1px solid var(--hair); box-shadow: var(--lift);
-  background: radial-gradient(640px 240px at 0% 0%, color-mix(in srgb, currentColor 13%, transparent), transparent 70%), var(--panel);
+  position: relative; overflow: hidden; background: var(--surface);
 }
-.flow-panel::before { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: linear-gradient(currentColor, transparent 90%); }
 /* Workspace */
-.cap-group h3 { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: color-mix(in srgb, var(--c, var(--muted)) 50%, var(--muted)); }
-.cap { background: rgba(255, 255, 255, .02); border-color: var(--hair); transition: background .25s, color .25s, border-color .25s, box-shadow .25s; }
-.cap:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 9%, transparent); }
-.cap.is-on { border-color: transparent; box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--c) 70%, transparent); }
-.docs li { background: var(--panel); border: 1px solid var(--hair); }
-.crumbs { font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
-/* Projects page and project detail */
-.filter { background: transparent; border: 1px solid var(--hair); font-size: 13px; letter-spacing: .04em; transition: background .25s, color .25s, border-color .25s; }
-.filter:hover { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .18); }
-.filter.is-on { border-color: transparent; }
-.facts dt { font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
-.proj-cover .cover { border: 1px solid var(--hair); box-shadow: var(--lift); }
-/* About: the three disciplines as lifted rows with a zone hairline on the left. */
-/* Footer: a tri-colour hairline and an engraved wordmark. */
-.foot { position: relative; }
-.foot::before { content: ""; position: absolute; left: var(--m); right: var(--m); top: 96px; height: 1px; background: var(--tri); opacity: .5; }
-.foot-name { color: transparent; background: linear-gradient(180deg, #2b2c31 0%, #16171a 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1px rgba(255, 255, 255, .05); }
+.cap-group h3 { font-size: 17px; font-weight: 600; color: color-mix(in srgb, var(--c, var(--muted)) 60%, var(--ink)); }
+.cap { border: 0; transition: background .25s, color .25s; }
+.cap:not(.is-on):hover { background: color-mix(in srgb, var(--c) 18%, var(--surface)); }
+
 .foot-links { gap: 28px; }
 
 /* ---------- Project cards ----------
-   Same language as the zone cards: deep surface, hairline border, metal-ring monogram, small capitals,
-   a spotlight and border glow that follow the pointer (--mx, --my from app.js). */
+   Same language as the zone cards: a flat surface topped by bands in the project's discipline colours. */
 :root { --c-system: var(--gold); --c-creative: var(--blue); --c-operations: var(--green); }
 .pj-system { --c: var(--gold); } .pj-creative { --c: var(--blue); } .pj-operations { --c: var(--green); }
 .pj-card {
   position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 10px; min-height: 250px;
-  padding: 22px 22px 20px; border-radius: 18px; overflow: hidden; text-decoration: none; color: var(--ink);
-  background:
-    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--c) 9%, transparent), transparent 60%),
-    linear-gradient(180deg, #18191c, #111214 85%);
-  border: 1px solid var(--hair);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 30px 60px -32px rgba(0, 0, 0, .85);
-  transition: transform .5s var(--ease-out), border-color .4s, box-shadow .5s;
+  padding: 32px 22px 20px; border-radius: 18px; overflow: hidden; text-decoration: none; color: var(--ink);
+  background: var(--surface);
+  transition: transform .5s var(--ease-out), background-color .3s;
 }
+.pj-bands { position: absolute; inset: 0 0 auto 0; height: 6px; display: flex; }
+.pj-bands i { flex: 1; }
 /* the project's disciplines as a hairline across the top, fading at both ends */
-.pj-card::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--line); opacity: .5;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
-  transition: opacity .4s;
-}
-.pj-card::after {
-  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c) 16%, transparent), transparent 70%);
-  transition: opacity .4s var(--ease-out);
-}
-.pj-glow {
-  position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0;
-  background: radial-gradient(170px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c) 80%, #fff), transparent 70%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  transition: opacity .4s var(--ease-out);
-}
-.pj-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.pj-mono {
-  display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; flex: none;
-  font-size: 14px; font-weight: 700; letter-spacing: .06em; color: color-mix(in srgb, var(--c) 85%, #fff);
-  border: 1px solid transparent;
-  background:
-    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 16%, #1b1c20), #121316 70%) padding-box,
-    conic-gradient(from 210deg, color-mix(in srgb, var(--c) 85%, #fff), color-mix(in srgb, var(--c) 15%, transparent) 35%, color-mix(in srgb, var(--c) 70%, #fff) 60%, color-mix(in srgb, var(--c) 15%, transparent) 85%, color-mix(in srgb, var(--c) 85%, #fff)) border-box;
-  box-shadow: 0 0 0 4px #151619, 0 10px 24px -10px rgba(0, 0, 0, .9);
-  transition: box-shadow .5s, transform .5s var(--ease-out);
-}
 /* tools as plain type */
-.pj-tools { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 2px; font-size: 13px; }
+.pj-tools { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 2px; font-size: 14px; }
 .pj-label { color: var(--muted); }
 .pj-tools > span:not(.pj-label) { color: color-mix(in srgb, var(--ink) 85%, var(--muted)); }
-.pj-card h3 { margin-top: 14px; font-size: 23px; font-weight: 600; line-height: 1.25; letter-spacing: -.005em; text-wrap: balance; }
-.pj-card p { color: color-mix(in srgb, var(--ink) 72%, var(--muted)); font-size: 15px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color .4s; }
+.pj-card h3 { font-size: 23px; font-weight: 600; line-height: 1.25; letter-spacing: -.005em; text-wrap: balance; }
+.pj-card p { color: color-mix(in srgb, var(--ink) 80%, var(--muted)); font-size: 16px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color .4s; }
 .pj-foot {
-  margin-top: auto; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, .12), transparent) top left / 100% 1px no-repeat;
+  margin-top: auto; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
 
 /* plain type, no chips: the disciplines as a quiet line, the action as a link whose arrow moves */
-.pj-tags { color: var(--muted); font-size: 13px; font-weight: 500; }
-.pj-go { display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--ink); font-size: 13px; font-weight: 600; }
+.pj-tags { color: var(--muted); font-size: 14px; font-weight: 500; }
+.pj-go { display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--ink); font-size: 15px; font-weight: 600; }
 .pj-go svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--ease-out); }
 .pj-card:is(:hover, :focus-visible) .pj-go svg { transform: translateX(4px); }
-.pj-card:is(:hover, :focus-visible) { border-color: color-mix(in srgb, var(--c) 30%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 40px 70px -30px rgba(0, 0, 0, .95); }
-.pj-card:is(:hover, :focus-visible)::before { opacity: 1; }
-.pj-card:hover::after, .pj-card:hover .pj-glow { opacity: 1; }
+.pj-card:is(:hover, :focus-visible) { background: var(--surface-2); }
 .pj-card:is(:hover, :focus-visible) p { color: var(--ink); }
-.pj-card:is(:hover, :focus-visible) .pj-mono { box-shadow: 0 0 0 4px #151619, 0 0 26px -4px color-mix(in srgb, var(--c) 70%, transparent); transform: scale(1.06); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* beats the reveal's "transform: none" once the card is in */
   .js .cards .pj-card.reveal.pre.in:hover, .cards .pj-card:not(.pre):hover { transform: translateY(-4px); }
@@ -668,32 +551,31 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 
 /* ---------- About ----------
    Larger portrait, the role under the title, one lead statement then body text, and the three disciplines
-   as an editorial index: hairline rows, name in its colour, project count, an arrow that moves on hover. */
+   as an editorial index: rows on a surface, name in its colour, project count, an arrow that moves on hover. */
 .about { grid-template-columns: minmax(280px, 500px) 1fr; align-items: start; padding-bottom: 24px; }
 /* the portrait stays in view while the text scrolls past */
 .about-fig { position: sticky; top: 96px; }
-.about-role { margin-top: 10px; color: var(--muted); font-size: 15px; font-weight: 500; letter-spacing: .02em; }
+.about-role { margin-top: 10px; color: var(--muted); font-size: 16px; font-weight: 500; letter-spacing: .02em; }
 .about .lead { margin-top: 28px; font-size: clamp(20px, 1.7vw, 24px); line-height: 1.4; max-width: none; color: var(--ink); }
 .about-body { margin-top: 16px; max-width: none; color: color-mix(in srgb, var(--ink) 70%, var(--muted)); font-size: 17px; line-height: 1.6; }
-.about-list { margin-top: 44px; gap: 0; border-top: 1px solid var(--hair); }
-.about-list li { border-bottom: 1px solid var(--hair); }
+.about-list { margin-top: 44px; gap: 6px; }
 .about-list a {
   position: relative; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 24px;
-  padding: 20px 8px 20px 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: hidden;
+  padding: 20px 22px; background: var(--surface); border: 0; border-radius: 14px; overflow: hidden;
   transition: padding .45s var(--ease-out);
 }
 /* a wash of the zone colour slides in from the left on hover */
 .about-list a::before {
   content: ""; position: absolute; inset: 0; z-index: -1; top: auto; bottom: 0; left: 0; width: 100%; height: 100%; border-radius: 0; opacity: 1;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%);
+  background: color-mix(in srgb, var(--c) 14%, var(--surface));
   transform: scaleX(0); transform-origin: left; transition: transform .55s var(--ease-out);
 }
-.about-list a:hover, .about-list a:focus-visible { background: none; transform: none; padding-left: 16px; }
+.about-list a:hover, .about-list a:focus-visible { background: var(--surface); transform: none; padding-left: 30px; }
 .about-list a:hover::before, .about-list a:focus-visible::before { transform: scaleX(1); }
 .about-name { display: grid; gap: 4px; }
 .about-list strong { font-size: 21px; font-weight: 600; letter-spacing: -.005em; }
 .about-name span { color: var(--muted); font-size: 15px; }
-.about-count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.about-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .about-arrow { width: 18px; height: 18px; fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s var(--ease-out); }
 .about-list a:hover .about-arrow, .about-list a:focus-visible .about-arrow { transform: translateX(4px); }
 .about-list li { isolation: isolate; }
@@ -705,26 +587,26 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 /* About, from the CV: key figures, an experience timeline, tools, education and languages. */
 .about-role strong { color: var(--ink); font-weight: 600; }
 .about-role { line-height: 1.6; }
-.about-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 40px; margin: 44px 0 0; padding-top: 28px; border-top: 1px solid var(--hair); }
+.about-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 40px; margin: 44px 0 0; }
 .about-stats dt { font-size: clamp(34px, 3.2vw, 48px); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
-.about-stats dd { margin: 8px 0 0; max-width: 28ch; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.about-stats dd { margin: 8px 0 0; max-width: 28ch; color: var(--muted); font-size: 15px; line-height: 1.5; }
 .about-sec { margin-top: 88px; }
 .about-sec > h2, .about-misc h2 { font-size: 28px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 24px; }
-.xp { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
-.xp > li { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--hair); }
-.xp-when { color: var(--muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; padding-top: 4px; }
+.xp { list-style: none; margin: 0; padding: 0; display: grid; gap: 40px; }
+.xp > li { display: grid; grid-template-columns: 170px 1fr; gap: 24px; }
+.xp-when { color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; padding-top: 4px; }
 .xp h3 { font-size: 19px; font-weight: 600; }
 .xp-at { margin-top: 4px; color: var(--gold); font-size: 14px; font-weight: 500; }
-.xp ul { margin: 12px 0 0; padding-left: 18px; color: color-mix(in srgb, var(--ink) 72%, var(--muted)); font-size: 15px; line-height: 1.6; }
+.xp ul { margin: 12px 0 0; padding-left: 18px; color: color-mix(in srgb, var(--ink) 82%, var(--muted)); font-size: 16px; line-height: 1.6; }
 .xp ul li + li { margin-top: 6px; }
 .xp ul li::marker { color: var(--muted); }
-.skills { margin: 0; border-top: 1px solid var(--hair); }
-.skills > div { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
-.skills dt { color: var(--muted); font-size: 13px; font-weight: 500; padding-top: 2px; }
-.skills dd { margin: 0; font-size: 15px; line-height: 1.6; }
+.skills { margin: 0; display: grid; gap: 4px; }
+.skills > div { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 16px 20px; background: var(--surface); border-radius: 12px; }
+.skills dt { color: var(--muted); font-size: 14px; font-weight: 500; padding-top: 2px; }
+.skills dd { margin: 0; font-size: 16px; line-height: 1.6; }
 .about-misc { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
 .about-misc h2 { font-size: 22px; margin-bottom: 12px; }
-.about-misc p { color: color-mix(in srgb, var(--ink) 72%, var(--muted)); font-size: 15px; line-height: 1.6; }
+.about-misc p { color: color-mix(in srgb, var(--ink) 82%, var(--muted)); font-size: 16px; line-height: 1.6; }
 .about-cta { margin-top: 64px; }
 @media (max-width: 720px) {
   .xp > li, .skills > div, .about-misc { grid-template-columns: 1fr; gap: 8px; }
@@ -733,7 +615,7 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 /* the footer wordmark now carries the full name, so it is set smaller to stay on one line */
 .foot-name { font-size: clamp(40px, 9.4vw, 150px); white-space: nowrap; }
 /* gallery pictures: whole picture shown on a dark mat, never cropped (phone screenshots and drawings vary in shape) */
-.gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #16171a; border: 1px solid var(--hair); border-radius: 14px; }
+.gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: var(--surface); border-radius: 14px; }
 
 /* Tablet and phone: About stacks (the desktop About grid above is declared after the base breakpoints). */
 @media (max-width: 1080px) {
@@ -751,3 +633,7 @@ body[data-hover="system"] .trio-system p, body[data-hover="creative"] .trio-crea
 @media (max-width: 720px) {
   .docs li { grid-template-columns: 56px minmax(0, 1fr); }
 }
+
+/* Home: the three latest projects fill the row on desktop. */
+@media (min-width: 1081px) { .latest .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1080px) { .trio { grid-template-columns: 1fr; --card-in: calc(100cqi - 56px); } }

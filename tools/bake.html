@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Bake figure effects</title></head>
+<body>
+<!-- Renders the tint and lamp layers in fx-recipe.js over assets/portrait.png into the images in assets/fx/.
+     Open through the site's local server (http://localhost:5510/tools/bake.html); each layer is offered as a
+     PNG download, or POSTed to ?post=<url> when given. Convert to WebP with the names shown. -->
+<pre id="log">Rendering…</pre>
+<script>
+  window.S = { owner: { name: "" } };
+  window.D = { system: { name: "", zone: "" }, creative: { name: "", zone: "" }, operations: { name: "", zone: "" } };
+  window.ORDER = ["system", "creative", "operations"];
+  window.esc = s => String(s ?? "");
+</script>
+<script src="fx-recipe.js"></script>
+<script>
+(async () => {
+  const log = t => document.getElementById("log").textContent += "\n" + t;
+  const post = new URLSearchParams(location.search).get("post");
+  const blob = await (await fetch("../assets/portrait.png", { cache: "no-store" })).blob();
+  const durl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  const box = document.createElement("div"); box.innerHTML = figure(null); // home figure: all three tints and lamps
+  const defs = box.querySelector("svg.fx defs").outerHTML;
+  for (const s of box.querySelectorAll("svg.tint, svg.lamp")) {
+    const c = s.classList, name = c.contains("tint") ? c[2] : c[2] + (c.contains("lamp-light") ? "-light" : "");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1159" viewBox="0 0 1254 1159">${defs}${s.innerHTML.replaceAll('href="assets/portrait.png"', `href="${durl}"`)}</svg>`;
+    const img = new Image(); img.src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })); await img.decode();
+    const cv = document.createElement("canvas"); cv.width = 1254; cv.height = 1159; cv.getContext("2d").drawImage(img, 0, 0);
+    const png = await new Promise(r => cv.toBlob(r, "image/png"));
+    if (post) await fetch(`${post}/${name}.png`, { method: "POST", body: png });
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(png); a.download = name + ".png"; a.click(); }
+    log(`${name}.png  ${png.size} bytes`);
+  }
+  log("done");
+})().catch(e => document.getElementById("log").textContent += "\n" + e);
+</script>
+</body>
+</html>

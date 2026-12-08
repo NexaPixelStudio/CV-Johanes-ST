@@ -1,0 +1,120 @@
+/* Animated project illustrations (js/illus.js). Every scene's resting state is a finished picture, so with
+   reduced motion (style.css turns animations off) the cards still show it. Off screen, everything pauses. */
+.shot-ill { display: grid; }
+.ill { position: absolute; inset: 0; display: block; transition: transform .6s var(--ease-expo); }
+.ill:not(.on) *, .ill:not(.on) { animation-play-state: paused !important; }
+.work:hover .ill, .ev:hover .ill, .pj-card:hover .ill { transform: translateY(-3px) scale(1.04); }
+.il { position: absolute; inset: 6% 4%; width: 92%; height: 88%; overflow: visible; }
+
+/* Shared paint */
+.ill .s { fill: none; stroke: rgba(214, 205, 255, .55); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.ill .fk { fill: #1b1936; } .ill .fk2 { fill: #24223f; } .ill .fk3 { fill: rgba(214, 205, 255, .2); }
+.ill .tf { fill: var(--t); } .ill .scr { fill: #0d0c1e; } .ill .dim { opacity: .45; }
+.ill .tx { fill: var(--muted); font: 500 10px var(--sans); } .ill .tx-d { fill: #0b0a19; font: 600 9.5px var(--sans); }
+.ill .led { fill: var(--t); animation: il-led 1.4s steps(2, jump-none) infinite; animation-delay: calc(var(--i) * .35s); }
+.ill .il-float { animation: il-float 5s ease-in-out infinite; }
+@keyframes il-float { 50% { transform: translateY(-5px); } }
+@keyframes il-led { 50% { opacity: .2; } }
+@keyframes il-blink { 50% { opacity: .35; } }
+@keyframes il-pop { 0% { opacity: 0; transform: translateY(8px); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* Phone */
+.il-phone .row { animation: il-pop 5s var(--ease-expo) infinite backwards; animation-delay: calc(var(--i) * .22s); }
+.il-phone .laser { fill: var(--t); animation: il-scan 2.6s ease-in-out infinite alternate; }
+.il-phone .beam { fill: var(--t); opacity: .2; animation: il-blink 1.3s ease-in-out infinite; }
+.il-phone .il-box { animation: il-float 6s ease-in-out infinite reverse; }
+@keyframes il-scan { to { transform: translateY(110px); } }
+
+/* Browser */
+.il-browser .blk { animation: il-pop 6s var(--ease-expo) infinite backwards; animation-delay: calc(var(--i) * .28s); }
+.il-browser .cursor { fill: #fff; stroke: #0b0a19; stroke-width: 1; transform: translate(240px, 70px); animation: il-cursor 6s ease-in-out infinite; }
+@keyframes il-cursor {
+  0% { transform: translate(250px, 176px); } 30% { transform: translate(84px, 132px); } 36% { transform: translate(84px, 132px) scale(.85); }
+  42% { transform: translate(84px, 132px); } 65% { transform: translate(236px, 72px); } 72% { transform: translate(236px, 72px) scale(.85); }
+  78% { transform: translate(236px, 72px); } 100% { transform: translate(250px, 176px); }
+}
+
+/* Chart */
+.il-chart .bar { transform-box: fill-box; transform-origin: bottom; animation: il-grow 6s var(--ease-expo) infinite backwards; animation-delay: calc(var(--i) * .1s); }
+.il-chart .ln { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1 1; animation: il-line 6s ease-in-out infinite; }
+.il-chart .needle { stroke: var(--t); stroke-width: 2.5; stroke-linecap: round; transform: rotate(40deg); animation: il-needle 3s ease-in-out infinite alternate; }
+@keyframes il-grow { 0% { transform: scaleY(0); } 18%, 88% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+@keyframes il-line { 0%, 15% { stroke-dashoffset: 1; } 50%, 86% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes il-needle { from { transform: rotate(-70deg); } to { transform: rotate(65deg); } }
+
+/* Documents */
+.il-doc .typ { transform-box: fill-box; transform-origin: left; animation: il-type 7s ease-out infinite backwards; animation-delay: calc(var(--i) * .55s); }
+.il-doc .tick { fill: none; stroke: var(--t); stroke-width: 2.2; stroke-dasharray: 1 1; animation: il-tick 7s ease-out infinite backwards; animation-delay: calc(var(--i) * .55s + .35s); }
+.il-doc .clip { stroke: var(--lav); stroke-width: 2.5; }
+@keyframes il-type { 0% { transform: scaleX(0); } 10%, 88% { transform: scaleX(1); opacity: 1; } 100% { opacity: 0; } }
+@keyframes il-tick { 0% { stroke-dashoffset: 1; } 8%, 88% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+/* Floor plan */
+.il-layout .dock { stroke: var(--t); stroke-width: 4; stroke-linecap: round; }
+.il-layout .route { fill: none; stroke: var(--t); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1 1; animation: il-line 5s ease-in-out infinite; }
+.il-layout .walker { fill: #fff; transform: translate(var(--x3), var(--y3)); animation: il-walk 5s ease-in-out infinite; }
+.il-layout .hot { animation: il-blink 1.4s ease-in-out infinite; }
+@keyframes il-walk {
+  0% { transform: translate(var(--x0), var(--y0)); opacity: 0; } 6% { opacity: 1; } 14% { transform: translate(var(--x1), var(--y1)); }
+  30% { transform: translate(var(--x2), var(--y2)); } 48%, 88% { transform: translate(var(--x3), var(--y3)); opacity: 1; } 100% { transform: translate(var(--x3), var(--y3)); opacity: 0; }
+}
+
+/* Flow between systems */
+.il-flow .pkt { animation: il-pkt 2.8s ease-in-out infinite; }
+.il-flow .pkt-b { animation-name: il-pkt-b; animation-delay: 1.4s; }
+.il-flow .ring { transform-box: fill-box; transform-origin: center; stroke: var(--t); animation: il-ring 2.8s ease-out infinite; }
+@keyframes il-pkt { 0% { transform: none; opacity: 0; } 10%, 85% { opacity: 1; } 100% { transform: translateX(156px); opacity: 0; } }
+@keyframes il-pkt-b { 0% { transform: none; opacity: 0; } 10%, 85% { opacity: 1; } 100% { transform: translateX(-156px); opacity: 0; } }
+@keyframes il-ring { from { transform: scale(.65); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
+
+/* Brand */
+.il-brand .spin { transform-box: fill-box; transform-origin: center; animation: il-spin 40s linear infinite; }
+.il-brand .tl { fill: none; stroke: var(--t); stroke-width: 2.5; stroke-dasharray: 1 1; animation: il-line 7s ease-in-out infinite; }
+.il-brand circle.tl { animation-delay: .4s; stroke: var(--lav); } .il-brand rect.tl { animation-delay: .8s; stroke: #fff; }
+.il-brand .tl-f { fill: var(--t); opacity: .16; }
+.il-brand .mark { transform-box: fill-box; transform-origin: center; animation: il-breathe 7s ease-in-out infinite; }
+.il-brand .sw { transform-box: fill-box; transform-origin: center; animation: il-sw 7s var(--ease-expo) infinite backwards; animation-delay: calc(1.6s + var(--i) * .15s); }
+@keyframes il-spin { to { transform: rotate(360deg); } }
+@keyframes il-breathe { 50% { transform: scale(1.05) rotate(4deg); } }
+@keyframes il-sw { 0% { transform: scale(0); } 10%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
+
+/* Slides */
+.il-slides .deck { animation: il-deck 12s var(--ease-expo) infinite; }
+.il-slides .prog { transform-box: fill-box; transform-origin: left; animation: il-prog 12s linear infinite; }
+@keyframes il-deck { 0%, 22% { transform: none; } 25%, 47% { transform: translateX(-224px); } 50%, 72% { transform: translateX(-448px); } 75%, 97% { transform: translateX(-672px); } 100% { transform: none; } }
+@keyframes il-prog { from { transform: scaleX(0); } }
+
+/* Server */
+.il-server .mail { transform: translate(262px, 60px); animation: il-mail 3.4s ease-in-out infinite; }
+@keyframes il-mail { 0% { transform: translate(186px, 96px) scale(.6); opacity: 0; } 15% { opacity: 1; } 50% { transform: translate(222px, 80px) scale(.9); } 85% { transform: translate(262px, 60px) scale(1); opacity: 1; } 100% { transform: translate(262px, 60px); opacity: 0; } }
+
+/* Label printer */
+.il-label .feed { animation: il-feed 5s var(--ease-out) infinite; }
+.il-label .stamp, .il-label .stamp-t { fill: none; stroke: var(--t); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: il-stamp 5s var(--ease-expo) infinite; }
+.il-label .stamp-t { transform-box: view-box; }
+@keyframes il-feed { 0% { transform: translateY(-98px); } 40%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes il-stamp { 0%, 44% { opacity: 0; transform: scale(1.6); } 54%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* Rack: real CSS 3D boxes */
+.il-rack { position: absolute; inset: 0; display: block; perspective: 700px; --rs: .8; }
+.rk { position: absolute; left: 50%; top: 54%; transform-style: preserve-3d; transform: rotateX(-18deg) rotateY(-30deg) scale(var(--rs)); animation: rk-turn 14s ease-in-out infinite alternate; }
+@keyframes rk-turn { from { transform: rotateX(-20deg) rotateY(-40deg) scale(var(--rs)); } to { transform: rotateX(-12deg) rotateY(30deg) scale(var(--rs)); } }
+.cb { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.cb i { position: absolute; left: 0; top: 0; display: block; }
+.rk-m i { background: rgba(214, 205, 255, .1); border: 1px solid rgba(214, 205, 255, .45); }
+.rk-b i { background: color-mix(in srgb, var(--t) 28%, #14132a); border: 1px solid color-mix(in srgb, var(--t) 75%, transparent); }
+.rk-b .tp { background: color-mix(in srgb, var(--t) 46%, #14132a); }
+.rk-go i { background: color-mix(in srgb, var(--t) 60%, #14132a); }
+.rk-go { animation: rk-move 6s ease-in-out infinite; }
+@keyframes rk-move {
+  0%, 12% { transform: translate3d(var(--fx), var(--fy), 0); } 26% { transform: translate3d(var(--fx), var(--fy), 64px); }
+  58% { transform: translate3d(var(--tx), var(--ty), 64px); } 72%, 100% { transform: translate3d(var(--tx), var(--ty), 0); }
+}
+.rk-tag { position: absolute; left: 14px; top: 12px; font-size: 11px; color: var(--muted); }
+
+/* Where the scenes sit */
+.ev .il-rack { --rs: .58; } .ev .rk-tag { display: none; }
+.pj-media { position: relative; display: block; margin: -24px -24px 6px; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--hair); }
+.pj-media .shot { position: absolute; inset: 0; }
+.pj-media .il-rack { --rs: .7; }
+@media (max-width: 720px) { .ev .il-rack { --rs: .38; } .ev .il { inset: 2%; width: 96%; height: 96%; } }

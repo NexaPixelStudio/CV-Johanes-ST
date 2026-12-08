@@ -55,6 +55,7 @@
   // Project card: title, one-line description, what it was built with, and its disciplines.
   function card(p) {
     return `<a class="pj-card pj-${p.disciplines[0]} reveal" href="#/project/${esc(p.id)}">
+      <span class="pj-media">${shot(p)}</span>
       <span class="pj-head"><h3>${esc(p.title)}</h3>${p.status ? `<span class="pj-status">${esc(p.status)}</span>` : ""}</span>
       <p>${esc(p.description)}</p>
       ${p.tools && p.tools.length ? `<span class="pj-tools">${p.tools.map(esc).join(", ")}</span>` : ""}
@@ -77,7 +78,10 @@
   const pad = n => String(n).padStart(2, "0");
   function shot(p) {
     const img = p.cover || p.gallery[0];
+    // An app's own screenshot is shown inside the drawn phone; other pictures fill the frame.
+    if (img && window.ILLUS && window.ILLUS.kind(p) === "phone") return `<span class="shot shot-drawn shot-ill">${window.ILLUS(p, img)}</span>`;
     if (img) return `<span class="shot"><img src="${esc(img)}" alt="" loading="lazy"></span>`;
+    if (window.ILLUS) return `<span class="shot shot-drawn shot-ill">${window.ILLUS(p)}<span class="shot-bar">${p.disciplines.map(d => `<i class="bar-${d}"></i>`).join("")}</span></span>`;
     // No picture yet: a drafting plate with the project's initials and what it was built with.
     const mono = p.title.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
     return `<span class="shot shot-drawn" aria-hidden="true"><span class="shot-mono">${esc(mono)}</span>
@@ -362,6 +366,7 @@
             <span class="ev-media">${shot(p)}</span>
             <span class="ev-body"><span class="ev-title">${esc(p.title)} ${ARROW}</span><span class="ev-desc">${esc(p.description)}</span></span>
           </a>`).join("")}</div></div>` : ""}`;
+        window.ILLUS?.watch(panel);
         panel.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => {
           const lab = b.getAttribute("aria-label");
           stop(); pick(+b.dataset.next);

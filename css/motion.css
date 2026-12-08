@@ -1,6 +1,6 @@
 /* ================= Cinematic layer =================
-   Loaded after style.css. Deep indigo ground with lavender light; Geist for text, one word per heading set in
-   Instrument Serif italic. Labels are plain sentence case. Cards are flat surfaces with a clean border.
+   Loaded after style.css. Deep indigo ground with lavender light; Geist throughout, headings in two tones.
+   Labels are plain sentence case. Cards are flat surfaces with a clean border.
    The three discipline colours stay as small accents (dots, zones, 3D objects). */
 :root {
   --m: clamp(20px, 4vw, 40px);
@@ -18,7 +18,6 @@
   --panel: var(--card);
   --tri: linear-gradient(90deg, transparent, rgba(195, 181, 255, .35), transparent);
   --sans: "Geist", "Hanken Grotesk", system-ui, sans-serif;
-  --serif: "Instrument Serif", Georgia, serif;
   --sys: #e3b54a; --cre: #7f9dff; --ops: #3bbf8a;
   --gold: var(--sys); --blue: var(--cre); --green: var(--ops);
   font-family: var(--sans);

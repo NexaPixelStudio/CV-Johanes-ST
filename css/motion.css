@@ -79,20 +79,49 @@ h1 em, h2 em { font-style: normal; color: var(--muted); } /* two-tone headings: 
   position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   align-items: center; min-height: 100vh; margin-top: -72px; padding: 72px var(--m) 0; max-width: none; gap: 0; overflow: hidden;
 }
-/* Line work (scene.js): flow lines across the hero, an orbit drawn around the portrait. SVG + CSS only. */
-.hero-scene { position: absolute; inset: 0; z-index: -2; pointer-events: none; transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px)); transition: transform .9s var(--ease-out); }
-.hero-scene svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.hero-scene path { fill: none; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-.fl { stroke: var(--lav); stroke-width: 1; opacity: .24; }
-.fl-1, .fl-3 { opacity: .13; }
-.fl-2 { stroke: var(--cre); opacity: .22; }
-.lines-in .fl { stroke-dashoffset: 0; transition: stroke-dashoffset 2.4s cubic-bezier(.65, 0, .35, 1); }
-.lines-in .fl-1 { transition-delay: .15s; } .lines-in .fl-2 { transition-delay: .3s; } .lines-in .fl-3 { transition-delay: .45s; } .lines-in .fl-4 { transition-delay: .6s; }
-.pulse { stroke: var(--lav); stroke-width: 1.6; stroke-dasharray: .07 .93; stroke-dashoffset: .07; opacity: 0; stroke-linecap: round; }
-.lines-in .pulse { opacity: .8; animation: pulse 7s linear 2.4s infinite; }
-.lines-in .pulse-2 { stroke: var(--sys); animation-duration: 9s; animation-delay: 3.4s; }
-.lines-in .pulse-4 { stroke: var(--ops); animation-duration: 11s; animation-delay: 4.6s; }
-@keyframes pulse { to { stroke-dashoffset: -.93; } }
+/* Line work (scene.js): warehouse lanes into an orbit around the portrait, packets travelling on them,
+   a floor plan under the pointer, and a spine into the process steps. SVG + CSS, paths laid out once. */
+.hero-scene, .hero-lens { position: absolute; inset: 0; z-index: -2; pointer-events: none; transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px)); transition: transform .9s var(--ease-out); }
+.hero-scene svg, .hero-lens svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hero-scene path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rt { stroke: var(--lav); stroke-width: 1.2; opacity: .3; stroke-dasharray: 1 1; animation: draw 1.6s cubic-bezier(.65, 0, .35, 1) calc(var(--i) * .14s) both; }
+.rt-node { fill: var(--ground); stroke: var(--lav); stroke-width: 1; opacity: 0; animation: fade-in .5s ease calc(1s + var(--i, 0) * .1s) forwards; }
+.rt-end { opacity: 0; animation: fade-in .5s ease calc(var(--i) * .14s) forwards; }
+.pk-sys { stroke: var(--sys); fill: var(--sys); } .pk-cre { stroke: var(--cre); fill: var(--cre); } .pk-ops { stroke: var(--ops); fill: var(--ops); }
+.pk, .pk-h { stroke-dasharray: .045 .955; stroke-dashoffset: .045; stroke-linecap: butt; opacity: 0; fill: none !important; }
+.pk { stroke-width: 3; animation: packet calc(6s + var(--i) * 1.3s) linear calc(1.8s + var(--i) * .9s) infinite; }
+.pk-h { stroke-width: 12; animation: packet-h calc(6s + var(--i) * 1.3s) linear calc(1.8s + var(--i) * .9s) infinite; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fade-in { to { opacity: .9; } }
+@keyframes packet { 0% { stroke-dashoffset: .045; opacity: 0; } 4%, 92% { opacity: 1; } 100% { stroke-dashoffset: -.955; opacity: 0; } }
+@keyframes packet-h { 0% { stroke-dashoffset: .045; opacity: 0; } 4%, 92% { opacity: .22; } 100% { stroke-dashoffset: -.955; opacity: 0; } }
+
+/* Lens: the floor plan shows only in a soft circle around the pointer. */
+.hero-lens { z-index: -1; opacity: 0; transition: opacity .5s ease, transform .9s var(--ease-out);
+  -webkit-mask-image: radial-gradient(circle 190px at var(--mx, -999px) var(--my, -999px), #000 0, rgba(0, 0, 0, .55) 50%, transparent 100%);
+  mask-image: radial-gradient(circle 190px at var(--mx, -999px) var(--my, -999px), #000 0, rgba(0, 0, 0, .55) 50%, transparent 100%); }
+.hero-lens.on { opacity: 1; }
+.lens-floor { fill: url(#racks); }
+.hero-lens pattern * { fill: none; stroke: var(--lav); stroke-width: 1; opacity: .55; }
+.lens-rt { fill: none; stroke: #fff; stroke-width: 1.6; opacity: .8; }
+
+/* Spine: one lane from the orbit down into the start of the steps track, drawn as the page scrolls. */
+.process { position: relative; }
+.spine { position: absolute; left: 0; right: 0; pointer-events: none; z-index: 0; }
+.spine svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.sp, .sp-pk { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sp { stroke: var(--lav); stroke-width: 1.4; opacity: .45; stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--p, 0)); }
+.sp-pk { stroke: var(--lav); stroke-width: 3; stroke-dasharray: .06 .94; stroke-dashoffset: .06; opacity: 0; }
+.spine.done .sp-pk { animation: packet 3.2s linear infinite; }
+.sp-end { fill: var(--lav); opacity: 0; transition: opacity .4s ease; }
+.spine.done .sp-end { opacity: 1; }
+
+/* Intro: a bright scan line rides the edge of the portrait as it opens. The figure's clip is widened so
+   the outer orbit ring is not cut at the sides. */
+@keyframes load-open { to { clip-path: inset(-45% -45% -45% -45%); } }
+.hero-scan { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .js.intro .hero-scan { background: linear-gradient(to bottom, var(--lav) 0 2px, rgba(195, 181, 255, .16) 2px, transparent 110px); animation: scan 1.1s var(--ease-in-out) .15s both; } }
+@keyframes scan { 0% { transform: translateY(100%); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
 
 .hero-orbit {
   position: absolute; z-index: -1; pointer-events: none; left: 50%; top: 42%; width: 150%; aspect-ratio: 1;
@@ -111,21 +140,25 @@ h1 em, h2 em { font-style: normal; color: var(--muted); } /* two-tone headings: 
 .ob-node { fill: var(--lav) !important; opacity: 0; transition: opacity .8s ease 1.6s; }
 .lines-in .ob-node { opacity: .9; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.ob-arc path { stroke-width: 2; stroke-dasharray: 1 1; stroke-dashoffset: 1; stroke-linecap: round; opacity: .7; transition: stroke-dashoffset 1.4s cubic-bezier(.65, 0, .35, 1), opacity .4s ease, stroke-width .4s ease; }
+.ob-arc path { fill: none; stroke-linecap: round; transition: opacity .4s ease, stroke-width .4s ease; }
+.ob-line { stroke-width: 2.2; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: .85; transition: stroke-dashoffset 1.4s cubic-bezier(.65, 0, .35, 1), opacity .4s ease, stroke-width .4s ease !important; }
+.ob-halo { stroke-width: 12; opacity: 0; }
 .ob-arc circle { opacity: 0; transition: opacity .4s ease; }
-.lines-in .ob-arc path { stroke-dashoffset: 0; }
-.lines-in .ob-arc circle { opacity: .9; transition-delay: 1.6s; }
-.lines-in .ob-arc:nth-of-type(1) path { transition-delay: .9s, 0s, 0s; }
-.lines-in .ob-arc:nth-of-type(2) path { transition-delay: 1.1s, 0s, 0s; }
-.lines-in .ob-arc:nth-of-type(3) path { transition-delay: 1.3s, 0s, 0s; }
+.lines-in .ob-line { stroke-dashoffset: 0; }
+.lines-in .ob-halo { opacity: .14; transition-delay: 1.8s; }
+.lines-in .ob-arc circle { opacity: 1; transition-delay: 1.6s; }
+.lines-in .ob-arc:nth-of-type(1) .ob-line { transition-delay: .9s, 0s, 0s !important; }
+.lines-in .ob-arc:nth-of-type(2) .ob-line { transition-delay: 1.1s, 0s, 0s !important; }
+.lines-in .ob-arc:nth-of-type(3) .ob-line { transition-delay: 1.3s, 0s, 0s !important; }
 .ob-arc[data-id="system"] path { stroke: var(--sys); } .ob-arc[data-id="system"] circle { fill: var(--sys); }
 .ob-arc[data-id="creative"] path { stroke: var(--cre); } .ob-arc[data-id="creative"] circle { fill: var(--cre); }
 .ob-arc[data-id="operations"] path { stroke: var(--ops); } .ob-arc[data-id="operations"] circle { fill: var(--ops); }
-body[data-hover] .ob-arc path { opacity: .15; }
-body[data-hover="system"] .ob-arc[data-id="system"] path, body[data-hover="creative"] .ob-arc[data-id="creative"] path, body[data-hover="operations"] .ob-arc[data-id="operations"] path { opacity: 1; stroke-width: 3; }
-.lines-off .hero-scene *, .lines-off .hero-orbit * { animation-play-state: paused; }
+body[data-hover] .ob-line { opacity: .18; } body[data-hover] .ob-halo { opacity: 0; }
+body[data-hover="system"] .ob-arc[data-id="system"] .ob-line, body[data-hover="creative"] .ob-arc[data-id="creative"] .ob-line, body[data-hover="operations"] .ob-arc[data-id="operations"] .ob-line { opacity: 1; stroke-width: 3.5; }
+body[data-hover="system"] .ob-arc[data-id="system"] .ob-halo, body[data-hover="creative"] .ob-arc[data-id="creative"] .ob-halo, body[data-hover="operations"] .ob-arc[data-id="operations"] .ob-halo { opacity: .4; stroke-width: 18; }
+.lines-off .hero-scene *, .lines-off .hero-orbit *, .lines-off .hero-lens * { animation-play-state: paused; }
 .hero-shade { position: absolute; z-index: -1; pointer-events: none; left: -20%; top: -10%; width: 85%; height: 120%; background: radial-gradient(closest-side, rgba(7, 6, 20, .8), rgba(7, 6, 20, .45) 55%, transparent); }
-.hero-copy { padding: 0; max-width: 760px; margin: 0; position: relative; }
+.hero-copy { padding: 0; max-width: 760px; margin: 0; position: relative; z-index: 2; } /* above the orbit, which the intro lifts into the figure's own layer */
 .hero h1 { text-transform: none; font-size: clamp(44px, 5.2vw, 88px); font-weight: 500; letter-spacing: -.045em; line-height: 1.02; }
 .hero h1 .line { display: block; }
 .hero .lead { max-width: 44ch; margin-top: 28px; font-size: clamp(17px, 1.25vw, 20px); line-height: 1.5; }
@@ -318,7 +351,7 @@ body[data-hover="system"] .ob-arc[data-id="system"] path, body[data-hover="creat
 @media (max-width: 1080px) {
   .hero { grid-template-columns: 1fr; padding-top: 120px; gap: 24px; }
   .hero-figure { max-width: 460px; justify-self: center; }
-  .hero-scene { top: 52%; } /* stacked: the lines stay behind the portrait, below the copy */
+  .hero-orbit { width: 124%; top: 46%; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .process .flow-panel { grid-template-columns: 1fr; gap: 12px; }
   .works-grid { grid-template-columns: 1fr 1fr; }

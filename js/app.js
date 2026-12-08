@@ -97,7 +97,7 @@
         <p class="lead" data-load style="--d:620ms">Operations, software and design from one person. The floor names the problem, the system solves it, and design makes it usable.</p>
         <div class="hero-ctas" data-load style="--d:760ms"><a class="btn" href="#/projects">See the work</a><a class="btn-text" href="#/about">About me ${ARROW}</a></div>
       </div>
-      <div class="hero-figure">${figure()}</div>
+      <div class="hero-figure"><span class="hero-scan" aria-hidden="true"></span>${figure()}</div>
     </section>
 
     <section class="process wrap" id="process">

@@ -95,7 +95,7 @@
 
     const hero = view.querySelector(".hero");
     if (hero) {
-      import("./scene.js?v=408").then(m => { if (hero.isConnected) scene = m.start(hero); }).catch(() => {});
+      import("./scene.js?v=409").then(m => { if (hero.isConnected) scene = m.start(hero); }).catch(() => {});
       if (FINE) spotlight(hero);
     }
     const stage = view.querySelector(".constellation");

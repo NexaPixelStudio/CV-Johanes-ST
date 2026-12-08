@@ -1,5 +1,5 @@
 // Motion layer on top of app.js: page curtain, custom cursor and magnetic buttons, the scroll-pinned
-// manifesto, and the 3D scene behind the hero. Everything here is optional: with reduced motion, or if a
+// manifesto, and the line work behind the hero. Everything here is optional: with reduced motion, or if a
 // piece fails to load, the site works exactly as app.js renders it.
 (() => {
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,7 +62,7 @@
     }, { passive: true });
   }
 
-  // ---------- After each render: scroll-pinned pieces and the hero scene ----------
+  // ---------- After each render: scroll-pinned pieces and the hero line work ----------
   let scene = null, scrollers = [];
   const onScroll = () => scrollers.forEach(f => f());
   addEventListener("scroll", onScroll, { passive: true });
@@ -95,7 +95,7 @@
 
     const hero = view.querySelector(".hero");
     if (hero) {
-      import("./scene.js").then(m => { if (hero.isConnected) scene = m.start(hero); }).catch(() => {});
+      import("./scene.js?v=408").then(m => { if (hero.isConnected) scene = m.start(hero); }).catch(() => {});
       if (FINE) spotlight(hero);
     }
     const stage = view.querySelector(".constellation");

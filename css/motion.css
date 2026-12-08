@@ -79,8 +79,51 @@ h1 em, h2 em { font-style: normal; color: var(--muted); } /* two-tone headings: 
   position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   align-items: center; min-height: 100vh; margin-top: -72px; padding: 72px var(--m) 0; max-width: none; gap: 0; overflow: hidden;
 }
-.hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
-.hero.on-object { cursor: pointer; }
+/* Line work (scene.js): flow lines across the hero, an orbit drawn around the portrait. SVG + CSS only. */
+.hero-scene { position: absolute; inset: 0; z-index: -2; pointer-events: none; transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px)); transition: transform .9s var(--ease-out); }
+.hero-scene svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hero-scene path { fill: none; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.fl { stroke: var(--lav); stroke-width: 1; opacity: .24; }
+.fl-1, .fl-3 { opacity: .13; }
+.fl-2 { stroke: var(--cre); opacity: .22; }
+.lines-in .fl { stroke-dashoffset: 0; transition: stroke-dashoffset 2.4s cubic-bezier(.65, 0, .35, 1); }
+.lines-in .fl-1 { transition-delay: .15s; } .lines-in .fl-2 { transition-delay: .3s; } .lines-in .fl-3 { transition-delay: .45s; } .lines-in .fl-4 { transition-delay: .6s; }
+.pulse { stroke: var(--lav); stroke-width: 1.6; stroke-dasharray: .07 .93; stroke-dashoffset: .07; opacity: 0; stroke-linecap: round; }
+.lines-in .pulse { opacity: .8; animation: pulse 7s linear 2.4s infinite; }
+.lines-in .pulse-2 { stroke: var(--sys); animation-duration: 9s; animation-delay: 3.4s; }
+.lines-in .pulse-4 { stroke: var(--ops); animation-duration: 11s; animation-delay: 4.6s; }
+@keyframes pulse { to { stroke-dashoffset: -.93; } }
+
+.hero-orbit {
+  position: absolute; z-index: -1; pointer-events: none; left: 50%; top: 42%; width: 150%; aspect-ratio: 1;
+  translate: -50% -50%; transform: translate(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 9px)); transition: transform .9s var(--ease-out);
+}
+.hero-orbit svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hero-orbit circle, .hero-orbit path { fill: none; vector-effect: non-scaling-stroke; }
+.ob-ring { stroke: var(--lav); stroke-width: 1; opacity: .38; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.lines-in .ob-ring { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s cubic-bezier(.65, 0, .35, 1) .2s; }
+.ob-dial { stroke: var(--lav); stroke-width: 7; stroke-dasharray: 1 17; opacity: 0; transition: opacity 1.2s ease .8s; vector-effect: none; }
+.ob-dots { stroke: var(--lav); stroke-width: 2; stroke-dasharray: 1 11; stroke-linecap: round; opacity: 0; transition: opacity 1.2s ease 1.1s; }
+.lines-in .ob-dial { opacity: .3; } .lines-in .ob-dots { opacity: .32; }
+.ob-spin { transform-box: view-box; transform-origin: 50% 50%; animation: spin 140s linear infinite; }
+.ob-rev { animation-duration: 200s; animation-direction: reverse; }
+.ob-mid { animation-duration: 26s; }
+.ob-node { fill: var(--lav) !important; opacity: 0; transition: opacity .8s ease 1.6s; }
+.lines-in .ob-node { opacity: .9; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ob-arc path { stroke-width: 2; stroke-dasharray: 1 1; stroke-dashoffset: 1; stroke-linecap: round; opacity: .7; transition: stroke-dashoffset 1.4s cubic-bezier(.65, 0, .35, 1), opacity .4s ease, stroke-width .4s ease; }
+.ob-arc circle { opacity: 0; transition: opacity .4s ease; }
+.lines-in .ob-arc path { stroke-dashoffset: 0; }
+.lines-in .ob-arc circle { opacity: .9; transition-delay: 1.6s; }
+.lines-in .ob-arc:nth-of-type(1) path { transition-delay: .9s, 0s, 0s; }
+.lines-in .ob-arc:nth-of-type(2) path { transition-delay: 1.1s, 0s, 0s; }
+.lines-in .ob-arc:nth-of-type(3) path { transition-delay: 1.3s, 0s, 0s; }
+.ob-arc[data-id="system"] path { stroke: var(--sys); } .ob-arc[data-id="system"] circle { fill: var(--sys); }
+.ob-arc[data-id="creative"] path { stroke: var(--cre); } .ob-arc[data-id="creative"] circle { fill: var(--cre); }
+.ob-arc[data-id="operations"] path { stroke: var(--ops); } .ob-arc[data-id="operations"] circle { fill: var(--ops); }
+body[data-hover] .ob-arc path { opacity: .15; }
+body[data-hover="system"] .ob-arc[data-id="system"] path, body[data-hover="creative"] .ob-arc[data-id="creative"] path, body[data-hover="operations"] .ob-arc[data-id="operations"] path { opacity: 1; stroke-width: 3; }
+.lines-off .hero-scene *, .lines-off .hero-orbit * { animation-play-state: paused; }
 .hero-shade { position: absolute; z-index: -1; pointer-events: none; left: -20%; top: -10%; width: 85%; height: 120%; background: radial-gradient(closest-side, rgba(7, 6, 20, .8), rgba(7, 6, 20, .45) 55%, transparent); }
 .hero-copy { padding: 0; max-width: 760px; margin: 0; position: relative; }
 .hero h1 { text-transform: none; font-size: clamp(44px, 5.2vw, 88px); font-weight: 500; letter-spacing: -.045em; line-height: 1.02; }
@@ -275,6 +318,7 @@ h1 em, h2 em { font-style: normal; color: var(--muted); } /* two-tone headings: 
 @media (max-width: 1080px) {
   .hero { grid-template-columns: 1fr; padding-top: 120px; gap: 24px; }
   .hero-figure { max-width: 460px; justify-self: center; }
+  .hero-scene { top: 52%; } /* stacked: the lines stay behind the portrait, below the copy */
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .process .flow-panel { grid-template-columns: 1fr; gap: 12px; }
   .works-grid { grid-template-columns: 1fr 1fr; }

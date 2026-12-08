@@ -81,7 +81,10 @@
   function shot(p) {
     const img = p.cover || p.gallery[0];
     if (img) return `<span class="shot"><img src="${esc(img)}" alt="" loading="lazy"></span>`;
-    return `<span class="shot shot-drawn" aria-hidden="true">${p.disciplines.map((d, i) => `<i class="orb orb-${d}" style="--i:${i}"></i>`).join("")}<span class="shot-word">${esc(p.title)}</span></span>`;
+    // No picture yet: a drafting plate. Grid, the project's initials in outline, its tools along the foot.
+    const mono = p.title.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    return `<span class="shot shot-drawn" aria-hidden="true">${p.disciplines.map((d, i) => `<i class="orb orb-${d}" style="--i:${i}"></i>`).join("")}
+      <span class="shot-mono">${esc(mono)}</span>${p.tools.length ? `<span class="shot-tools">${p.tools.slice(0, 4).map(esc).join("  ·  ")}</span>` : ""}</span>`;
   }
   function home() {
     const flow = S.connections[0];
@@ -103,7 +106,7 @@
 
     <section class="process wrap" id="process">
       <header class="sec-head reveal"><p class="eyebrow"><span></span>01 — Process</p>
-        <h2>From a problem on the floor <span class="accent">to a result you can measure</span></h2></header>
+        <h2>From the floor <span class="accent">to a result</span></h2></header>
       <div class="path reveal" role="tablist" aria-label="${esc(flow.title)}: how one problem moves through the three disciplines">
         <svg class="path-line" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
           <path class="path-base" d="M0 120 C 120 20, 200 20, 250 110 S 380 210, 500 110 S 630 10, 750 110 S 880 210, 1000 90"/>
@@ -133,7 +136,7 @@
         <h2 class="dims-title">${ORDER.map((id, i) => `<span class="dt dt-${id}${i ? "" : " on"}" data-d="${id}">${esc(D[id].short)}</span>`).join('<span class="slash">/</span>')}</h2></header>
       <div class="dims-body reveal">
         <div class="dims-stage"><canvas class="constellation" aria-hidden="true"></canvas>
-          <span class="stage-l">${esc(D.system.name)}</span><span class="stage-r">${S.projects.filter(p => p.disciplines.includes("system")).length} projects</span></div>
+          <span class="stage-l">${esc(D.system.short)}</span><span class="stage-r">${S.projects.filter(p => p.disciplines.includes("system")).length} projects</span></div>
         <ol class="dims-list">${ORDER.map((id, i) => {
           const work = S.projects.filter(p => p.disciplines.includes(id)).length, caps = D[id].groups.flatMap(g => g.items).length;
           return `<li><a class="dim dim-${id}${i ? "" : " on"}" href="#/${id}" data-zone="${id}" data-d="${id}">
@@ -346,7 +349,7 @@
         const s = steps[i];
         panel.className = `flow-panel is-in flow-${s.d}`;
         panel.setAttribute("aria-labelledby", `fl-${i}`);
-        panel.innerHTML = `<p class="step-of">Step ${i + 1} / ${steps.length}</p><h3>${esc(s.label)} <span>— ${esc(D[s.d].name)}</span></h3><p>${esc(s.text)}</p>
+        panel.innerHTML = `<p class="step-of">Step ${i + 1} / ${steps.length}</p><h3>${esc(s.label)} <span>${esc(D[s.d].name)}</span></h3><p>${esc(s.text)}</p>
           <div class="step-btns">${i < steps.length - 1 ? `<button class="next neu-btn" data-next="${i + 1}">Next step →</button>` : `<a class="next neu-btn" href="#/projects">See the projects →</a>`}
           <button class="next ghost" data-next="0">Replay the path</button></div>`;
         panel.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => { const j = +b.dataset.next; pick(j); nodes[j].focus(); }));
@@ -372,8 +375,12 @@
         }
       }), { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
       items.forEach(el => { el.classList.add("pre"); io.observe(el); });
+      // A fast scroll or a jump can carry a block past the viewport without it ever intersecting: show anything already passed.
+      const sweep = () => view.querySelectorAll(".reveal.pre:not(.in)").forEach(el => { if (el.getBoundingClientRect().top < innerHeight) { el.classList.add("in"); io.unobserve(el); } });
+      removeEventListener("scroll", window.__sweep || sweep); window.__sweep = sweep;
+      addEventListener("scroll", sweep, { passive: true });
       // Siblings arriving together are staggered in reading order (cards, trio, fields).
-      view.querySelectorAll(".cards, .trio, .fields, .works-grid").forEach(g => [...g.children].forEach((c, i) => c.style.setProperty("--d", i * 80 + "ms")));
+      view.querySelectorAll(".cards, .trio, .fields, .works-grid").forEach(g => [...g.children].forEach((c, i) => c.style.setProperty("--d", (i % 4) * 80 + "ms")));
     }
   }
 

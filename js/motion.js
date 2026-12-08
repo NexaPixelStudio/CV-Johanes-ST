@@ -156,7 +156,7 @@
       pts.forEach(p => { [p.tx, p.ty] = SHAPES[d](p.i); });
       view.querySelectorAll("[data-d]").forEach(el => el.classList.toggle("on", el.dataset.d === d));
       const stage = cv.parentElement;
-      stage.querySelector(".stage-l").textContent = window.SITE.disciplines[d].name;
+      stage.querySelector(".stage-l").textContent = window.SITE.disciplines[d].short;
       stage.querySelector(".stage-r").textContent = window.SITE.projects.filter(p => p.disciplines.includes(d)).length + " projects";
     };
     set("system");

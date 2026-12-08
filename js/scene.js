@@ -75,9 +75,9 @@ export function start(hero) {
     const wide = camera.aspect > 1.1;
     const at = (fx, fy) => new THREE.Vector3(fx * vw / 2, fy * vh / 2, 0);
     home = wide
-      ? { system: at(.08, .5), creative: at(.78, .52), operations: at(.86, -.55) }
-      : { system: at(-.62, -.1), creative: at(.66, -.05), operations: at(.6, -.72) };
-    const s = wide ? .72 : .55;
+      ? { system: at(.12, .36), creative: at(.1, -.42), operations: at(.8, -.66) }
+      : { system: at(-.68, -.42), creative: at(.7, -.3), operations: at(.66, -.82) };
+    const s = wide ? .72 : .42;
     Object.values(objs).forEach(o => o.scale.setScalar(s));
   }
   layout();
@@ -125,7 +125,7 @@ export function start(hero) {
       o.position.set(base.x * spread, base.y * spread + Math.sin(t * .8 + i * 2) * .12, base.z + away * 2);
       o.rotation.x = t * .25 + i + away * 2; o.rotation.y = t * .35 + i * 1.7 + away * 3;
       const k = o.userData.k += ((lit === id ? 1.35 : lit ? .8 : 1) - o.userData.k) * .1;
-      o.scale.setScalar(k * (camera.aspect > 1.1 ? .72 : .55));
+      o.scale.setScalar(k * (camera.aspect > 1.1 ? .72 : .42));
       o.traverse(m => { if (m.material) m.material.opacity = (lit === id ? .95 : lit ? .18 : .5) * (m.isMesh ? .55 : 1) * (1 - away * .6); });
     });
     dust.rotation.y = t * .02 + aim.x * .05; dust.position.y = away * 1.5;

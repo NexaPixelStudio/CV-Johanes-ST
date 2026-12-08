@@ -29,7 +29,7 @@
     const src = "assets/portrait.png?v=7";
     const zones = ORDER.map((id, i) => {
       const z = ZONES[id], d = D[id];
-      return `<a href="#/${id}" class="zone zone-${id}${active === id ? " is-active" : ""}" data-zone="${id}" style="--i:${i}" aria-label="Open ${esc(d.name)} — ${esc(d.zone)}">
+      return `<a href="#/${id}" class="zone zone-${id}${active === id ? " is-active" : ""}" data-zone="${id}" style="--i:${i}" aria-label="Open ${esc(d.name)} (${esc(d.zone)})">
         <rect class="zone-hit" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}"/>
         <text class="zone-label" aria-hidden="true" x="${z.lx}" y="${z.ly}" text-anchor="${z.anchor}">${esc(d.name)}</text>
       </a>`;
@@ -49,18 +49,16 @@
   }
 
   // ---------- Shared pieces ----------
+  const ARROW = '<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>';
   // Project card in the zone-card language: monogram in a metal ring, status, title, description, and the
   // disciplines as coloured tags; a hairline in the project's discipline colours runs along the top.
+  // Project card: title, one-line description, what it was built with, and its disciplines.
   function card(p) {
-    const mark = p.title.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-    const col = p.disciplines.map(d => `var(--c-${d})`), line = (col.length > 1 ? col : [col[0], col[0]]).join(",");
-    return `<a class="pj-card pj-${p.disciplines[0]} reveal" style="--line:linear-gradient(90deg,${line})" href="#/project/${esc(p.id)}">
-      <span class="pj-glow" aria-hidden="true"></span>
-      <span class="pj-top"><span class="pj-mono" aria-hidden="true">${esc(mark)}</span></span>
-      <h3>${esc(p.title)}</h3>
+    return `<a class="pj-card pj-${p.disciplines[0]} reveal" href="#/project/${esc(p.id)}">
+      <span class="pj-head"><h3>${esc(p.title)}</h3>${p.status ? `<span class="pj-status">${esc(p.status)}</span>` : ""}</span>
       <p>${esc(p.description)}</p>
-      ${p.tools && p.tools.length ? `<span class="pj-tools"><span class="pj-label">Built with</span><span>${p.tools.map(esc).join(", ")}</span></span>` : ""}
-      <span class="pj-foot"><span class="pj-tags">${p.disciplines.map(d => esc(D[d].short)).join(" / ")}</span><span class="pj-go" aria-hidden="true">Open <svg viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></span>
+      ${p.tools && p.tools.length ? `<span class="pj-tools">${p.tools.map(esc).join(", ")}</span>` : ""}
+      <span class="pj-foot"><span class="pj-dots">${p.disciplines.map(d => `<span class="dot dot-${d}">${esc(D[d].short)}</span>`).join("")}</span><span class="pj-go" aria-hidden="true">${ARROW}</span></span>
     </a>`;
   }
   // Drawn cover when a project has no image yet: the discipline colours as fields, the title set large.
@@ -75,64 +73,61 @@
 
   // ---------- Views ----------
   // Home, five scenes: the hero, the process path, selected work, the three dimensions, and the closing call.
-  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>';
   const FEATURED = ["equipment-design", "we-count", "unifyra-app", "warehouse-layout", "kpi-scorecard"];
   const pad = n => String(n).padStart(2, "0");
   function shot(p) {
     const img = p.cover || p.gallery[0];
     if (img) return `<span class="shot"><img src="${esc(img)}" alt="" loading="lazy"></span>`;
-    // No picture yet: a drafting plate. Grid, the project's initials in outline, its tools along the foot.
+    // No picture yet: a drafting plate with the project's initials and what it was built with.
     const mono = p.title.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-    return `<span class="shot shot-drawn" aria-hidden="true">${p.disciplines.map((d, i) => `<i class="orb orb-${d}" style="--i:${i}"></i>`).join("")}
-      <span class="shot-mono">${esc(mono)}</span>${p.tools.length ? `<span class="shot-tools">${p.tools.slice(0, 4).map(esc).join("  ·  ")}</span>` : ""}</span>`;
+    return `<span class="shot shot-drawn" aria-hidden="true"><span class="shot-mono">${esc(mono)}</span>
+      ${p.tools.length ? `<span class="shot-tools">${p.tools.slice(0, 3).map(esc).join(", ")}</span>` : ""}
+      <span class="shot-bar">${p.disciplines.map(d => `<i class="bar-${d}"></i>`).join("")}</span></span>`;
   }
+  const dots = p => p.disciplines.map(d => `<span class="dot dot-${d}">${esc(D[d].short)}</span>`).join("");
   function home() {
     const flow = S.connections[0];
     const works = FEATURED.map(id => S.projects.find(p => p.id === id)).filter(Boolean);
-    const tagline = ["One Body.", "Two Minds.", "Three Dimensions."];
     return `
     <section class="hero">
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-copy wrap">
-        <p class="eyebrow" data-load style="--d:200ms"><span></span>${esc(S.owner.role)}</p>
-        <h1 class="lines">${tagline.map((t, i) => `<span class="line${i === 2 ? " accent" : ""}"><span data-line style="--i:${i}">${t}</span></span>`).join(" ")}</h1>
-        <p class="lead" data-load style="--d:620ms">An integrated approach to technology, creative design and warehouse operations.</p>
-        <a class="cta-round" href="#/projects" data-load style="--d:760ms"><span class="ring">${ARROW}</span>View my work</a>
+        <p class="kicker" data-load style="--d:200ms">${esc(S.owner.name)}, ${esc(S.owner.role)}</p>
+        <h1 class="lines"><span class="line"><span data-line style="--i:0">I run warehouses</span></span> <span class="line"><span data-line style="--i:1">and build the <em>systems</em></span></span> <span class="line"><span data-line style="--i:2">they run on.</span></span></h1>
+        <p class="lead" data-load style="--d:620ms">Operations, software and design from one person. The floor names the problem, the system solves it, and design makes it usable.</p>
+        <div class="hero-ctas" data-load style="--d:760ms"><a class="btn" href="#/projects">See the work</a><a class="btn-text" href="#/about">About me ${ARROW}</a></div>
       </div>
       <div class="hero-figure">${figure()}</div>
-      <ul class="hero-index" aria-hidden="true">${ORDER.map(id => `<li class="t-${id}">${esc(D[id].short)}</li>`).join("")}</ul>
-      <p class="hero-scroll" aria-hidden="true"><span></span>Scroll to explore</p>
     </section>
 
     <section class="process wrap" id="process">
-      <header class="sec-head reveal"><p class="eyebrow"><span></span>01 — Process</p>
-        <h2>From the floor <span class="accent">to a result</span></h2></header>
-      <div class="path reveal" role="tablist" aria-label="${esc(flow.title)}: how one problem moves through the three disciplines">
-        <svg class="path-line" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
-          <path class="path-base" d="M0 120 C 120 20, 200 20, 250 110 S 380 210, 500 110 S 630 10, 750 110 S 880 210, 1000 90"/>
-          <path class="path-glow" pathLength="1" d="M0 120 C 120 20, 200 20, 250 110 S 380 210, 500 110 S 630 10, 750 110 S 880 210, 1000 90"/>
-        </svg>
-        ${flow.steps.map((s, i) => `<button class="pill pill-${s.d}" role="tab" id="fl-${i}" aria-controls="flow-panel" aria-selected="${i === 0}" data-i="${i}" style="--i:${i}">
-          <span class="pill-card"><span class="pill-n">${pad(i + 1)}</span></span>
-          <span class="pill-label">${esc(s.label)}</span><span class="pill-d">${esc(D[s.d].short)}</span>
+      <header class="sec-head reveal"><p class="kicker">How I work</p>
+        <h2>One problem, <em>four steps</em></h2></header>
+      <div class="steps reveal" role="tablist" aria-label="${esc(flow.title)}: how one problem moves through the three disciplines">
+        <span class="steps-track" aria-hidden="true"><span></span></span>
+        ${flow.steps.map((s, i) => `<button class="step step-${s.d}" role="tab" id="fl-${i}" aria-controls="flow-panel" aria-selected="${i === 0}" data-i="${i}">
+          <span class="step-n">Step ${i + 1}</span>
+          <span class="step-label">${esc(s.label)}</span>
+          <span class="dot dot-${s.d}">${esc(D[s.d].short)}</span>
         </button>`).join("")}
       </div>
       <div class="flow-panel reveal" id="flow-panel" role="tabpanel" aria-live="polite"></div>
     </section>
 
     <section class="works wrap" id="works">
-      <header class="sec-head sec-split reveal"><div><p class="eyebrow"><span></span>02 — Selected work</p>
-        <h2>Things I've <span class="accent">put to work</span></h2></div>
-        <p>Systems, drawings and workbooks built for warehouses I ran. <a class="link" href="#/projects">All ${S.projects.length} projects</a></p></header>
-      <div class="works-grid">${works.map((p, i) => `<a class="work work-${i} reveal" href="#/project/${esc(p.id)}" data-cursor="View">
-        <span class="work-media">${shot(p)}<span class="work-top"><span>${pad(i + 1)}</span><span>${esc(p.year || "")}</span></span></span>
-        <span class="work-meta"><span class="work-title">${esc(p.title)}</span><span class="work-cat">${p.disciplines.map(d => esc(D[d].short)).join(" / ")}</span></span>
-        <span class="work-go">View project ${ARROW}</span>
+      <header class="sec-head sec-split reveal"><div><p class="kicker">Selected work</p>
+        <h2>Built for the <em>floor</em></h2></div>
+        <p>Systems, drawings and workbooks made for warehouses I ran, and used there every day. <a class="btn-text" href="#/projects">All ${S.projects.length} projects ${ARROW}</a></p></header>
+      <div class="works-grid">${works.map((p, i) => `<a class="work work-${i} reveal" href="#/project/${esc(p.id)}">
+        <span class="work-media">${shot(p)}</span>
+        <span class="work-body"><span class="work-title">${esc(p.title)} ${ARROW}</span>
+          <span class="work-desc">${esc(p.description)}</span>
+          <span class="work-meta">${dots(p)}${p.year ? `<span class="work-year">${esc(p.year)}</span>` : ""}</span></span>
       </a>`).join("")}</div>
     </section>
 
     <section class="dims wrap" id="dims">
-      <header class="sec-head reveal"><p class="eyebrow"><span></span>03 — Three dimensions</p>
+      <header class="sec-head reveal"><p class="kicker">What I do</p>
         <h2 class="dims-title">${ORDER.map((id, i) => `<span class="dt dt-${id}${i ? "" : " on"}" data-d="${id}">${esc(D[id].short)}</span>`).join('<span class="slash">/</span>')}</h2></header>
       <div class="dims-body reveal">
         <div class="dims-stage"><canvas class="constellation" aria-hidden="true"></canvas>
@@ -140,19 +135,19 @@
         <ol class="dims-list">${ORDER.map((id, i) => {
           const work = S.projects.filter(p => p.disciplines.includes(id)).length, caps = D[id].groups.flatMap(g => g.items).length;
           return `<li><a class="dim dim-${id}${i ? "" : " on"}" href="#/${id}" data-zone="${id}" data-d="${id}">
-            <span class="dim-n">${pad(i + 1)}</span><span class="dim-text"><strong>${esc(D[id].name)}</strong><span>${esc(D[id].line)}</span></span>
-            <span class="dim-count">${caps} capabilities · ${work} projects</span></a></li>`;
+            <span class="dim-text"><strong>${esc(D[id].name)}</strong><span>${esc(D[id].line)}</span></span>
+            <span class="dim-count">${caps} capabilities, ${work} projects</span>${ARROW}</a></li>`;
         }).join("")}</ol>
       </div>
     </section>
 
     <section class="finale wrap">
       <canvas class="sparks" aria-hidden="true"></canvas>
-      <p class="eyebrow reveal"><span></span>04 — Contact</p>
-      <h2 class="reveal">Let's work on <span class="accent">the whole problem.</span></h2>
-      <p class="finale-lead reveal">A system to build, a space or interface to design, or an operation to run better: often all three at once.</p>
-      <div class="finale-row reveal"><a class="cta-big" href="mailto:${esc(S.owner.email)}" data-cursor="Write">Let's talk <span class="ring">${ARROW}</span></a>
-        <a class="finale-mail" href="mailto:${esc(S.owner.email)}">${esc(S.owner.email)}</a></div>
+      <h2 class="reveal">Let's work on the <em>whole problem.</em></h2>
+      <p class="finale-lead reveal">A system to build, a space or interface to design, or an operation to run better. Often all three at once.</p>
+      <div class="finale-row reveal"><a class="btn btn-lg" href="mailto:${esc(S.owner.email)}">Email me</a>
+        <a class="btn-text" href="${esc(S.owner.linkedin)}" rel="noopener">LinkedIn ${ARROW}</a>
+        <span class="finale-mail">${esc(S.owner.email)}</span></div>
     </section>`;
   }
 
@@ -312,7 +307,7 @@
       const target = D[a] && b ? document.getElementById("ws-projects") : 0;
       if (lenis) lenis.scrollTo(target || 0, { immediate: true, offset: -90 });
       else if (target) target.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
-      document.title = (key === "home" ? `${S.owner.name} — One Body. Two Minds. Three Dimensions of Expertise.` : `${view.querySelector("h1")?.textContent} — ${S.owner.name}`);
+      document.title = (key === "home" ? `${S.owner.name} · Warehouse operations, systems and design` : `${view.querySelector("h1")?.textContent} · ${S.owner.name}`);
       wire();
       window.dispatchEvent(new CustomEvent("view:render", { detail: key }));
     };
@@ -342,16 +337,17 @@
     // Connection flow.
     const panel = view.querySelector(".flow-panel");
     if (panel) {
-      const steps = S.connections[0].steps, nodes = [...view.querySelectorAll(".pill")];
+      const steps = S.connections[0].steps, nodes = [...view.querySelectorAll(".step")];
       const pick = i => {
         nodes.forEach((n, j) => { n.setAttribute("aria-selected", j === i); n.tabIndex = j === i ? 0 : -1; n.classList.toggle("passed", j <= i); });
-        view.querySelector(".path")?.style.setProperty("--step", i / (steps.length - 1));
+        view.querySelector(".steps")?.style.setProperty("--step", (i + 1) / steps.length);
         const s = steps[i];
         panel.className = `flow-panel is-in flow-${s.d}`;
         panel.setAttribute("aria-labelledby", `fl-${i}`);
-        panel.innerHTML = `<p class="step-of">Step ${i + 1} / ${steps.length}</p><h3>${esc(s.label)} <span>${esc(D[s.d].name)}</span></h3><p>${esc(s.text)}</p>
-          <div class="step-btns">${i < steps.length - 1 ? `<button class="next neu-btn" data-next="${i + 1}">Next step →</button>` : `<a class="next neu-btn" href="#/projects">See the projects →</a>`}
-          <button class="next ghost" data-next="0">Replay the path</button></div>`;
+        panel.innerHTML = `<div><p class="step-of">Step ${i + 1} of ${steps.length}</p><h3>${esc(s.label)}</h3><span class="dot dot-${s.d}">${esc(D[s.d].name)}</span></div>
+          <div><p class="step-text">${esc(s.text)}</p>
+          <div class="step-btns">${i < steps.length - 1 ? `<button class="btn" data-next="${i + 1}">Next step</button>` : `<a class="btn" href="#/projects">See the projects</a>`}
+          ${i ? `<button class="btn-text" data-next="0">Start over</button>` : ""}</div></div>`;
         panel.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => { const j = +b.dataset.next; pick(j); nodes[j].focus(); }));
       };
       nodes.forEach((n, i) => {
@@ -398,7 +394,7 @@
   if (matchMedia("(hover: hover) and (pointer: fine)").matches && !REDUCED.matches) {
     let raf = 0;
     document.addEventListener("pointermove", e => {
-      const c = e.target.closest && e.target.closest(".trio-item, .pj-card, .work, .pill-card, .cta-big");
+      const c = e.target.closest && e.target.closest(".trio-item");
       if (!c) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
@@ -410,7 +406,7 @@
       });
     });
     document.addEventListener("pointerout", e => {
-      const c = e.target.closest && e.target.closest(".trio-item, .pj-card, .work, .pill-card, .cta-big");
+      const c = e.target.closest && e.target.closest(".trio-item");
       if (c && !c.contains(e.relatedTarget)) { cancelAnimationFrame(raf); c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); }
     });
   }

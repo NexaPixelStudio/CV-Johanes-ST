@@ -31,20 +31,15 @@
   if (FINE) {
     const dot = document.createElement("div"), ring = document.createElement("div");
     dot.className = "cur-dot"; ring.className = "cur-ring";
-    ring.innerHTML = "<span></span>";
-    dot.setAttribute("aria-hidden", "true"); ring.setAttribute("aria-hidden", "true");
+        dot.setAttribute("aria-hidden", "true"); ring.setAttribute("aria-hidden", "true");
     document.body.append(dot, ring);
     document.documentElement.classList.add("has-cursor");
-    const ringText = ring.firstChild;
     let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, seen = false;
     addEventListener("pointermove", e => {
       x = e.clientX; y = e.clientY;
       if (!seen) { seen = true; rx = x; ry = y; document.documentElement.classList.add("cur-on"); }
       const t = e.target.closest ? e.target.closest("a, button, [data-cursor]") : null;
-      const word = t && (t.dataset.cursor || (t.matches(".pj-card") ? "Open" : t.matches(".trio-item") ? "Enter" : t.closest(".hit") ? "Explore" : ""));
       ring.classList.toggle("is-link", !!t);
-      ring.classList.toggle("has-word", !!word);
-      if (word) ringText.textContent = word;
     }, { passive: true });
     document.addEventListener("pointerleave", () => document.documentElement.classList.remove("cur-on"));
     document.addEventListener("pointerdown", () => ring.classList.add("is-down"));
@@ -58,7 +53,7 @@
 
     // Magnetic buttons: they lean toward the pointer, then spring back.
     document.addEventListener("pointermove", e => {
-      const b = e.target.closest && e.target.closest(".neu-btn, .nav-cta, .trio-btn, .link");
+      const b = e.target.closest && e.target.closest(".btn, .nav-cta");
       document.querySelectorAll(".is-magnet").forEach(m => { if (m !== b) { m.classList.remove("is-magnet"); m.style.transform = ""; } });
       if (!b) return;
       const r = b.getBoundingClientRect();
@@ -87,13 +82,6 @@
         sec.style.setProperty("--p", p.toFixed(3));
         const lit = p * (words.length + 2) - 1;
         words.forEach((w, i) => w.classList.toggle("lit", i < lit));
-      });
-    });
-    // Process path: the glowing line draws itself as the section scrolls into view.
-    view.querySelectorAll(".path").forEach(pth => {
-      scrollers.push(() => {
-        const r = pth.getBoundingClientRect();
-        pth.style.setProperty("--draw", Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .8 + r.height * .5))).toFixed(3));
       });
     });
     // Ticker of the three mottos: slides sideways with the scroll, rows in opposite directions.

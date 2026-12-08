@@ -2,31 +2,29 @@
   const S = window.SITE;
   const D = S.disciplines;
   const ORDER = ["system", "creative", "operations"];
+  const MOTTO = { system: "Think in systems.", creative: "Create with vision.", operations: "Execute with precision." };
   const view = document.getElementById("view");
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
-  // Weighted wheel scrolling (Lenis, from the skill's motion stack); off for touch, reduced motion, or if the CDN is unreachable.
-  const lenis = window.Lenis && !REDUCED.matches && matchMedia("(hover: hover) and (pointer: fine)").matches
+  const FINE = matchMedia("(hover: hover) and (pointer: fine)");
+  // Weighted wheel scrolling (Lenis); off for touch, reduced motion, or if the CDN is unreachable.
+  const lenis = window.Lenis && !REDUCED.matches && FINE.matches
     ? new Lenis({ lerp: 0.1, smoothWheel: true, anchors: false, autoRaf: true }) : null;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ARROW = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>`;
+  const count = id => S.projects.filter(p => p.disciplines.includes(id)).length;
+  const discNames = p => p.disciplines.map(d => `<i class="c-${d}">${esc(D[d].short)}</i>`).join(" · ");
 
   // ---------- The figure: one photo, three clickable zones (SVG coordinates match the 1254x1159 portrait) ----------
   // The head splits at the centre of the face (x 650); the body starts at the chin line (y 585).
-  // No outlines: each zone is the same photo recoloured in its discipline colour, cut on those two lines.
-  // Line icons for the three zone cards on Home: a chip, a pen nib, a warehouse with racking.
-  const TRIO_ICON = {
-    system: '<rect x="6" y="6" width="12" height="12" rx="2.2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/><path d="M9.5 2.5v3.5M14.5 2.5v3.5M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/>',
-    creative: '<path d="M12 21.5 7.5 14 12 2.5 16.5 14z"/><path d="M12 2.5v9"/><circle cx="12" cy="13" r="1.5"/><path d="M8.5 21.5h7"/>',
-    operations: '<path d="M2.5 21.5V8.5L12 3l9.5 5.5v13"/><path d="M6.5 21.5v-9h11v9M6.5 15.5h11M6.5 18.5h11"/><path d="M10 12.5v3M14 15.5v3"/>'
-  };
   const ZONES = {
     system:     { x: 0,   y: 0,   w: 650,  h: 585, lx: 40,   ly: 70,   anchor: "start" },
     creative:   { x: 650, y: 0,   w: 604,  h: 585, lx: 1214, ly: 70,   anchor: "end" },
     operations: { x: 0,   y: 585, w: 1254, h: 574, lx: 40,   ly: 900,  anchor: "start" }
   };
   // The zone tints and lamp lights are pre-rendered images (recipe: tools/fx-recipe.js). Hover and selection
-  // only fade them in and out, which the browser does without recomputing anything, so the light is instant.
+  // only fade them in and out, so the light is instant.
   function figure(active, small) {
-    const src = "assets/portrait.png?v=7";
+    const src = "assets/portrait.webp?v=8";
     const zones = ORDER.map((id, i) => {
       const z = ZONES[id], d = D[id];
       return `<a href="#/${id}" class="zone zone-${id}${active === id ? " is-active" : ""}" data-zone="${id}" style="--i:${i}" aria-label="Open ${esc(d.name)} — ${esc(d.zone)}">
@@ -34,8 +32,8 @@
         <text class="zone-label" aria-hidden="true" x="${z.lx}" y="${z.ly}" text-anchor="${z.anchor}">${esc(d.name)}</text>
       </a>`;
     }).join("");
-    // Selected figure: its one lamp. Home figure: all three, each shown while its zone is hovered.
-    const lampIds = active ? [active] : ORDER;
+    // Selected figure: its one lamp. Home figure: all three, but only where a pointer can hover to show them.
+    const lampIds = active ? [active] : (FINE.matches ? ORDER : []);
     const fx = (cls, file, i = 0) => `<img class="photo ${cls}" style="--i:${i}" src="assets/fx/${file}.webp?v=7" alt="" width="1254" height="1159" decoding="async">`;
     return `<div class="figure${small ? " figure-small" : ""}${active ? " has-active" : ""}" data-active="${active || ""}">
       <img class="photo photo-grey" src="${src}" alt="" width="1254" height="1159">
@@ -48,213 +46,269 @@
   }
 
   // ---------- Shared pieces ----------
-  // Project card in the zone-card language: monogram in a metal ring, status, title, description, and the
-  // disciplines as coloured tags; a hairline in the project's discipline colours runs along the top.
-  function card(p) {
-    const mark = p.title.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-    const col = p.disciplines.map(d => `var(--c-${d})`), line = (col.length > 1 ? col : [col[0], col[0]]).join(",");
-    return `<a class="pj-card pj-${p.disciplines[0]} reveal" style="--line:linear-gradient(90deg,${line})" href="#/project/${esc(p.id)}">
-      <span class="pj-glow" aria-hidden="true"></span>
-      <span class="pj-top"><span class="pj-mono" aria-hidden="true">${esc(mark)}</span></span>
-      <h3>${esc(p.title)}</h3>
-      <p>${esc(p.description)}</p>
-      ${p.tools && p.tools.length ? `<span class="pj-tools"><span class="pj-label">Built with</span><span>${p.tools.map(esc).join(", ")}</span></span>` : ""}
-      <span class="pj-foot"><span class="pj-tags">${p.disciplines.map(d => esc(D[d].short)).join(" / ")}</span><span class="pj-go" aria-hidden="true">Open <svg viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></span></span>
-    </a>`;
+  // A project's picture: its own image on a mat, or a plate with its title and tools when it has none.
+  function pic(p) {
+    const src = p.cover || p.gallery[0];
+    const strips = `<span class="strips" aria-hidden="true">${p.disciplines.map(d => `<i class="s-${d}"></i>`).join("")}</span>`;
+    return src
+      ? `<span class="pic mat-light"><img src="${esc(src)}" alt="" loading="lazy" decoding="async">${strips}</span>`
+      : `<span class="pic plate" aria-hidden="true"><span class="plate-tools">${esc(p.tools.join(" · "))}</span><span class="plate-title">${esc(p.title)}</span>${strips}</span>`;
   }
-  // Drawn cover when a project has no image yet: the discipline colours as fields, the title set large.
-  function cover(p) {
-    if (p.cover) return `<span class="cover"><img src="${esc(p.cover)}" alt="" loading="lazy"></span>`;
-    const bands = p.disciplines.map(d => `<i class="band-${d}"></i>`).join("");
-    return `<span class="cover cover-drawn" aria-hidden="true"><span class="bands">${bands}</span><span class="cover-word">${esc(p.title)}</span></span>`;
-  }
-  const grid = list => list.length
-    ? `<div class="cards">${list.map(card).join("")}</div>`
-    : `<p class="empty">No published projects here yet.</p>`;
+  const meta = p => [p.status && `<b>${esc(p.status)}</b>`, p.year && esc(p.year), discNames(p)].filter(Boolean).join(" · ");
+  const work = p => `<a class="work reveal" href="#/project/${esc(p.id)}">${pic(p)}
+    <span class="work-text"><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p><span class="work-meta">${meta(p)}</span></span></a>`;
+  const featured = () => S.featured.map(id => S.projects.find(p => p.id === id)).filter(Boolean);
+  const workGrid = list => `<div class="work-grid">${list.map(work).join("")}</div>`;
+  const rows = list => list.length
+    ? `<ul class="rows">${list.map((p, i) => `<li style="--i:${Math.min(i, 12)}" data-q="${esc([p.title, p.description, p.tools.join(" "), p.tags.join(" ")].join(" ").toLowerCase())}">
+        <a class="row c-${p.disciplines[0]}" href="#/project/${esc(p.id)}"><div><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div>
+        <span class="row-d">${discNames(p)}</span><span class="row-s">${[p.status, p.year].filter(Boolean).map(esc).join(" · ")}</span>${ARROW}</a></li>`).join("")}</ul>`
+    : `<p class="empty">No published project is tagged with this yet.</p>`;
+  const figures = () => `<dl class="figures">${S.owner.stats.map(x => `<div><dt>${esc(x.value)}</dt><dd>${esc(x.label)}</dd></div>`).join("")}</dl>
+    <p class="source">From my CV. The 45-person team, the facility, the >98% and the −20% are from my time as warehouse supervisor at Shipper, 2021–2023.</p>`;
+  const crumbs = trail => `<nav class="crumbs" aria-label="Breadcrumb">${trail.map(([t, h], i) => i < trail.length - 1
+    ? `<a href="${h}">${esc(t)}</a><span aria-hidden="true">/</span>` : `<span aria-current="page">${esc(t)}</span>`).join("")}</nav>`;
+  const nameLines = () => { const w = S.owner.name.split(" "); return [w.slice(0, -1).join(" "), w.at(-1)]; };
 
   // ---------- Views ----------
   function home() {
-    const flow = S.connections[0];
+    const o = S.owner, now = o.experience[0], flow = S.connections[0];
     return `
-    <section class="hero wrap">
+    <section class="dark"><div class="hero wrap">
       <div class="hero-copy">
-        <h1 class="lines">${["Think in systems.", "Create with vision.", "Execute with precision."].map((t, i) =>
-          `<span class="line t-${ORDER[i]}"><span data-line style="--i:${i}">${t}</span></span>`).join(" ")}</h1>
-        <p class="lead" data-load style="--d:520ms">An integrated approach to technology, creative design and warehouse operations.</p>
-        <p class="hero-hint" data-load style="--d:620ms">Choose a part of the figure to open its workspace.</p>
+        <h1 class="lines">${nameLines().map((t, i) => `<span class="line"><span data-line style="--i:${i}">${esc(t)}</span></span>`).join("")}</h1>
+        <p class="hero-role" data-load style="--d:420ms"><strong>${esc(now.role)}</strong> at ${esc(now.company)}. Based in ${esc(o.location)}.</p>
+        <p class="lead" data-load style="--d:500ms">I run warehouses, build the systems they run on, and design those systems so the floor team actually uses them.</p>
+        <div class="hero-cta" data-load style="--d:600ms">
+          <a class="btn" data-magnetic href="#/projects">See the work ${ARROW}</a>
+          <a class="arrow" href="#/about"><span>Professional profile</span> ${ARROW}</a>
+        </div>
+        <p class="motto" data-load style="--d:720ms">${ORDER.map(id => `<span>${MOTTO[id]}</span>`).join("")}</p>
+        <p class="hero-hint" data-load style="--d:780ms">Each part of the portrait opens one dimension of the work.</p>
       </div>
       <div class="hero-figure">${figure()}</div>
-    </section>
+    </div></section>
 
-    <section class="trio wrap" aria-label="Three disciplines">
-      ${ORDER.map(id => {
-        const all = D[id].groups.flatMap(g => g.items), caps = all.length, work = S.projects.filter(p => p.disciplines.includes(id)).length;
-        // Band ticker: the zone's own capabilities in two rows, each written twice so the loop is seamless.
-        const pick = all.slice(0, 20), rows = [pick.filter((_, i) => i % 2 === 0), pick.filter((_, i) => i % 2)];
-        const row = (list, r) => `<span class="trio-row">${[...list, ...list].map((t, i) => `<span class="trio-chip" style="--i:${(i % list.length) + r * 2}">${esc(t)}</span>`).join("")}</span>`;
-        return `<a class="trio-item trio-${id} reveal" href="#/${id}" data-zone="${id}">
-        <span class="trio-glow" aria-hidden="true"></span>
-        <span class="trio-ticker" aria-hidden="true">${rows.map(row).join("")}</span>
-        <span class="trio-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${TRIO_ICON[id].replace(/<(rect|path|circle)/g, '<$1 pathLength="1"')}</svg></span>
-        <h2>${esc(D[id].name)}</h2>
-        <p>${esc(D[id].line)}</p>
-        <span class="trio-meta">${caps} capabilities · ${work} project${work === 1 ? "" : "s"}</span>
-        <span class="trio-btn">Open workspace</span>
-      </a>`;
-      }).join("")}
-    </section>
+    <section class="light sec"><div class="wrap">
+      <div class="sec-head reveal"><h2>Three dimensions, one way of working</h2>
+        <p>Most of my projects sit in more than one. The warehouse names the problem, the system answers it, design makes the answer usable, and the floor measures whether it worked.</p></div>
+      <div class="reveal"><ul class="dims">${ORDER.map((id, i) => `<li style="--i:${i}"><a class="dim c-${id}" href="#/${id}" data-zone="${id}">
+        <span class="dim-motto">${MOTTO[id]}</span>
+        <span><span class="dim-name">${esc(D[id].name)}</span><span class="dim-line">${esc(D[id].line)}</span>
+        <span class="dim-count">${count(id)} projects · ${D[id].groups.flatMap(g => g.items).length} capabilities</span></span>
+        <span class="go">${ARROW}</span></a></li>`).join("")}</ul></div>
+    </div></section>
 
-    <section class="connect wrap" id="connect">
-      <div class="connect-head reveal">
-        <h2>Where three disciplines connect</h2>
-        <p>One problem moves through all three: the operation names it, the system solves it, design makes it usable, and the operation measures it.</p>
-      </div>
+    <section class="dark sec" id="connect"><div class="wrap">
+      <div class="sec-head reveal"><h2>Where they meet</h2>
+        <p>One real case, step by step: ${esc(flow.title.toLowerCase())}.</p></div>
       <div class="flow reveal" role="tablist" aria-label="${esc(flow.title)} flow">
-        ${flow.steps.map((s, i) => `<button class="flow-node flow-${s.d}" role="tab" id="fl-${i}" aria-controls="flow-panel" aria-selected="${i === 0}" data-i="${i}">
+        ${flow.steps.map((s, i) => `<button class="flow-node c-${s.d}" role="tab" id="fl-${i}" aria-controls="flow-panel" aria-selected="${i === 0}" data-i="${i}">
           <span class="flow-dot"></span><span class="flow-label">${esc(s.label)}</span><span class="flow-d">${esc(D[s.d].short)}</span>
         </button>`).join("")}
       </div>
       <div class="flow-panel reveal" id="flow-panel" role="tabpanel" aria-live="polite"></div>
-    </section>
+    </div></section>
 
-    <section class="latest wrap">
-      <div class="row-head reveal"><h2>Selected projects</h2><a class="link" href="#/projects">All projects</a></div>
-      ${grid(S.projects.slice(0, 3))}
-    </section>`;
+    <section class="light sec"><div class="wrap">
+      <div class="sec-head reveal"><h2>Selected work</h2>
+        <div><p>Six projects that show the three dimensions working together. The archive holds all ${S.projects.length}.</p>
+        <p style="margin-top:12px"><a class="arrow" href="#/projects"><span>Complete archive</span> ${ARROW}</a></p></div></div>
+      ${workGrid(featured())}
+    </div></section>
+
+    <section class="dark sec"><div class="wrap">
+      <div class="sec-head reveal"><h2>Figures from the floor</h2></div>
+      <div class="reveal">${figures()}</div>
+    </div></section>`;
   }
+
+  // Each workspace leads with its own kind of evidence.
+  function evidence(id, mine) {
+    if (id === "system") {
+      const n = {};
+      mine.forEach(p => p.tools.forEach(t => { n[t] = (n[t] || 0) + 1; }));
+      const top = Object.entries(n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 18);
+      return top.length ? `<section class="ws-block reveal"><h2>The stack behind the work</h2>
+        <dl class="stack">${top.map(([t, k]) => `<div><dt>${esc(t)}</dt><dd>${k} project${k === 1 ? "" : "s"}</dd></div>`).join("")}</dl></section>` : "";
+    }
+    if (id === "creative") {
+      const pics = mine.flatMap(p => p.gallery.map(src => ({ src, p })));
+      return pics.length ? `<section class="ws-block reveal"><h2>From the drawing board</h2>
+        <div class="drawings">${pics.map(x => `<figure><a href="#/project/${esc(x.p.id)}" class="pic mat-light"><img src="${esc(x.src)}" alt="${esc(alt(x.p, x.src))}" loading="lazy" decoding="async"></a>
+        <figcaption>${esc(x.p.title)}</figcaption></figure>`).join("")}</div></section>` : "";
+    }
+    return `<section class="ws-block reveal"><h2>Figures from the floor</h2>${figures()}</section>`;
+  }
+  const alt = (p, src) => `${p.title}: ${src.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]/g, " ")}`;
 
   function workspace(id, filter) {
     const d = D[id];
     const mine = S.projects.filter(p => p.disciplines.includes(id));
     const shown = filter ? mine.filter(p => p.tags.includes(filter)) : mine;
     const docs = mine.flatMap(p => p.docs.map(doc => ({ ...doc, p })));
+    const items = d.groups.flatMap(g => g.items);
+    const has = items.filter(it => mine.some(p => p.tags.includes(it)));
+    const also = d.groups.map(g => ({ t: g.title, items: g.items.filter(it => !has.includes(it)) })).filter(g => g.items.length);
+    const projectsBlock = `<section class="ws-block reveal" id="ws-projects" aria-labelledby="proj-h">
+      <div class="row-head"><h2 id="proj-h">${filter ? esc(filter) : "The work"}</h2>
+      ${filter ? `<a class="arrow" href="#/${id}"><span>All ${esc(d.short.toLowerCase())} projects</span> ${ARROW}</a>` : ""}</div>${rows(shown)}</section>`;
+    const ev = evidence(id, mine);
     return `
-    <section class="ws ws-${id} wrap">
+    <section class="dark c-${id}"><div class="ws ws-${id} wrap">
       <aside class="ws-figure">${figure(id, true)}</aside>
       <div class="ws-main">
-        <header class="ws-head reveal">
-          <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span aria-hidden="true">/</span><span aria-current="page">${esc(d.name)}</span></nav>
-          <h1>${esc(d.name)}</h1>
-          <p class="lead">${esc(d.intro)}</p>
-        </header>
-
-        <section class="ws-block reveal" aria-labelledby="cap-h">
-          <h2 id="cap-h">Capabilities</h2>
-          ${d.groups.map(g => `<div class="cap-group">
-            ${d.groups.length > 1 ? `<h3>${esc(g.title)}</h3>` : ""}
-            <ul class="caps">${g.items.map((it, i) => {
-              const n = mine.filter(p => p.tags.includes(it)).length;
-              return `<li style="--i:${i}"><a class="cap${filter === it ? " is-on" : ""}${n ? " has" : ""}" href="#/${id}/${encodeURIComponent(it)}" aria-current="${filter === it}">${esc(it)}${n ? ` <b>${n}</b>` : ""}</a></li>`;
-            }).join("")}</ul></div>`).join("")}
+        <header class="ws-head reveal">${crumbs([["Home", "#/"], [d.name]])}
+          <h1>${esc(d.name)}</h1><p class="lead">${esc(d.intro)}</p></header>
+        ${id === "system" ? projectsBlock + ev : ev + projectsBlock}
+        <section class="ws-block reveal" aria-labelledby="cap-h"><h2 id="cap-h">Capabilities</h2>
+          <ul class="caps-with">${has.map(it => { const n = mine.filter(p => p.tags.includes(it)).length;
+            return `<li><a href="#/${id}/${encodeURIComponent(it)}" aria-current="${filter === it}">${esc(it)}<sup>${n}</sup></a></li>`; }).join("")}</ul>
+          ${also.length ? `<div class="caps-also"><h3>Also part of the job</h3><p>${also.flatMap(g => g.items).map(esc).join(", ")}.</p></div>` : ""}
         </section>
-
-        <section class="ws-block reveal" id="ws-projects" aria-labelledby="proj-h">
-          <div class="row-head"><h2 id="proj-h">${filter ? esc(filter) : "Projects"}</h2>
-            ${filter ? `<a class="link" href="#/${id}">Show all ${esc(d.short.toLowerCase())} projects</a>` : ""}</div>
-          ${grid(shown)}
-        </section>
-
-        <section class="ws-block reveal" aria-labelledby="doc-h">
-          <h2 id="doc-h">Documentation</h2>
-          ${docs.length ? `<ul class="docs">${docs.map(x => `<li><span class="doc-type">${esc(x.type)}</span><span>${esc(x.title)}</span><a href="#/project/${esc(x.p.id)}">${esc(x.p.title)}</a></li>`).join("")}</ul>`
-            : `<p class="empty">Documentation will be added with the first case study.</p>`}
-        </section>
+        ${docs.length ? `<section class="ws-block reveal" aria-labelledby="doc-h"><h2 id="doc-h">Documentation</h2>
+          <ul class="docs">${docs.map(x => `<li><span class="doc-type">${esc(x.type)}</span><span>${esc(x.title)}</span><a href="#/project/${esc(x.p.id)}">${esc(x.p.title)}</a></li>`).join("")}</ul></section>` : ""}
       </div>
-    </section>`;
+    </div></section>`;
   }
 
   function projects(filter) {
     const list = filter ? S.projects.filter(p => p.disciplines.includes(filter)) : S.projects;
     return `
-    <section class="wrap page">
-      <header class="page-head reveal"><h1>Projects</h1>
-        <p class="lead">Every project across the three disciplines. Most belong to more than one.</p></header>
-      <div class="filters" role="group" aria-label="Filter by discipline">
-        <a href="#/projects" class="filter${!filter ? " is-on" : ""}" aria-current="${!filter}">All <b>${S.projects.length}</b></a>
-        ${ORDER.map(id => `<a href="#/projects/${id}" class="filter filter-${id}${filter === id ? " is-on" : ""}" aria-current="${filter === id}">${esc(D[id].name)} <b>${S.projects.filter(p => p.disciplines.includes(id)).length}</b></a>`).join("")}
-      </div>
-      ${grid(list)}
-    </section>`;
+    <section class="light"><div class="wrap">
+      <header class="page-head reveal"><h1>Work</h1>
+        <p class="lead">Projects from the warehouse floor, the code editor and the drawing board. Six are shown in depth; the archive lists every one.</p></header>
+      ${filter ? "" : `<div style="padding-bottom:var(--sec)">${workGrid(featured())}</div>`}
+      <section id="archive" aria-labelledby="arc-h" style="padding-bottom:var(--sec)">
+        <div class="row-head"><h2 id="arc-h">Complete archive</h2></div>
+        <div class="archive-controls">
+          <nav class="filters" aria-label="Filter by discipline">
+            <a href="#/projects" class="filter" aria-current="${!filter}">All<b>${S.projects.length}</b></a>
+            ${ORDER.map(id => `<a href="#/projects/${id}" class="filter c-${id}" aria-current="${filter === id}">${esc(D[id].name)}<b>${count(id)}</b></a>`).join("")}
+          </nav>
+          <div class="search"><label for="q">Search the archive</label><input id="q" type="search" placeholder="Project, tool or capability" autocomplete="off"></div>
+        </div>
+        ${rows(list)}
+        <p class="count" aria-live="polite">${list.length} project${list.length === 1 ? "" : "s"}</p>
+      </section>
+    </div></section>`;
   }
 
   function project(pid) {
-    const p = S.projects.find(x => x.id === pid);
+    const i = S.projects.findIndex(x => x.id === pid), p = S.projects[i];
     if (!p) return notFound();
-    const field = (h, t) => `<div class="field reveal"><h2>${h}</h2>${t ? `<p>${esc(t)}</p>` : `<p class="empty">Not documented yet.</p>`}</div>`;
+    // Only sections with real content are shown; empty fields are listed in docs/redesign/content-gaps.md.
+    const secs = [["Business need", p.objectives], ["Problem", p.challenges], ["Approach", p.solutions], ["Results", p.results]]
+      .filter(([, t]) => t).map(([h, t]) => `<section class="cs-sec reveal"><h2>${h}</h2><div><p>${esc(t)}</p></div></section>`);
+    const [lead, ...more] = p.gallery;
+    if (more.length) secs.push(`<section class="cs-sec reveal"><h2>Visual documentation</h2><div class="gallery">${more.map(src =>
+      `<figure><span class="pic mat-light"><img src="${esc(src)}" alt="${esc(alt(p, src))}" loading="lazy" decoding="async"></span></figure>`).join("")}</div></section>`);
+    if (p.docs.length) secs.push(`<section class="cs-sec reveal"><h2>Documents</h2><div><ul class="docs">${p.docs.map(x =>
+      `<li><span class="doc-type">${esc(x.type)}</span><span>${esc(x.title)}</span></li>`).join("")}</ul></div></section>`);
+    secs.push(`<section class="cs-sec reveal"><h2>Capabilities involved</h2><div><p class="tags">${p.tags.map(esc).join(" · ")}</p></div></section>`);
+    const related = S.projects.filter(x => x !== p && x.disciplines[0] === p.disciplines[0]).slice(0, 3);
+    const prev = S.projects[(i - 1 + S.projects.length) % S.projects.length], next = S.projects[(i + 1) % S.projects.length];
     return `
-    <article class="wrap page proj">
-      <header class="proj-head reveal">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span aria-hidden="true">/</span><a href="#/projects">Projects</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.title)}</span></nav>
-        <div class="card-chips">${p.disciplines.map(d => `<a href="#/${d}" class="chip chip-${d}">${esc(D[d].name)}</a>`).join("")}</div>
+    <article>
+      <header class="dark"><div class="wrap cs-head reveal">
+        ${crumbs([["Home", "#/"], ["Work", "#/projects"], [p.title]])}
+        <div class="cs-disc">${p.disciplines.map(d => `<a class="c-${d}" href="#/${d}">${esc(D[d].name)}</a>`).join("")}</div>
         <h1>${esc(p.title)}</h1>
         <p class="lead">${esc(p.description)}</p>
         <dl class="facts">${p.status ? `<div><dt>Status</dt><dd>${esc(p.status)}</dd></div>` : ""}
           ${p.year ? `<div><dt>Year</dt><dd>${esc(p.year)}</dd></div>` : ""}
-          ${p.tools.length ? `<div><dt>Tools</dt><dd>${p.tools.map(esc).join(", ")}</dd></div>` : ""}</dl>
-      </header>
-      <div class="proj-cover reveal">${cover(p)}</div>
-      <div class="fields">
-        ${field("Objectives", p.objectives)}${field("Challenges", p.challenges)}
-        ${field("Solutions", p.solutions)}${field("Results", p.results)}
+          ${p.tools.length ? `<div><dt>Built with</dt><dd>${p.tools.map(esc).join(", ")}</dd></div>` : ""}</dl>
+      </div></header>
+      <div class="light">
+        ${lead ? `<div class="wrap cs-pic reveal"><span class="pic mat-light"><img src="${esc(lead)}" alt="${esc(alt(p, lead))}" decoding="async"></span></div>` : ""}
+        <div class="wrap" style="padding-block:clamp(40px,6vw,96px)">${secs.join("")}</div>
+        ${related.length ? `<section class="wrap reveal" style="padding-bottom:clamp(64px,8vw,120px)"><div class="row-head"><h2>More in ${esc(D[p.disciplines[0]].name)}</h2></div>${rows(related)}</section>` : ""}
+        <nav class="wrap" aria-label="Previous and next project"><div class="pager">
+          <a href="#/project/${esc(prev.id)}"><span>Previous</span><strong>${esc(prev.title)}</strong></a>
+          <a href="#/project/${esc(next.id)}"><span>Next</span><strong>${esc(next.title)}</strong></a>
+        </div></nav>
       </div>
-      ${p.gallery.length ? `<section class="gallery reveal"><h2>Gallery</h2><div>${p.gallery.map(g => `<img src="${esc(g)}" alt="${esc(p.title)}" loading="lazy">`).join("")}</div></section>` : ""}
-      ${p.docs.length ? `<section class="reveal"><h2>Documentation</h2><ul class="docs">${p.docs.map(x => `<li><span class="doc-type">${esc(x.type)}</span><span>${esc(x.title)}</span></li>`).join("")}</ul></section>` : ""}
-      <p class="tags">${p.tags.map(esc).join(" · ")}</p>
     </article>`;
   }
 
   function about() {
+    const o = S.owner;
     return `
-    <section class="wrap page about">
-      <div class="about-fig ws-figure">${figure("", true)}</div>
-      <div>
-        <h1>About me</h1>
-        <p class="about-role"><strong>${esc(S.owner.name)}</strong> · ${esc(S.owner.role)}<br>${esc(S.owner.headline)}</p>
-        ${S.owner.about.map((t, i) => `<p class="${i ? "about-body" : "lead"}">${esc(t)}</p>`).join("")}
-        <dl class="about-stats">${S.owner.stats.map(x => `<div><dt>${esc(x.value)}</dt><dd>${esc(x.label)}</dd></div>`).join("")}</dl>
-        <ul class="about-list">${ORDER.map(id => {
-          const work = S.projects.filter(p => p.disciplines.includes(id)).length;
-          return `<li class="trio-${id}"><a href="#/${id}"><span class="about-name"><strong>${esc(D[id].name)}</strong><span>${esc(D[id].line)}</span></span><span class="about-count">${work} project${work === 1 ? "" : "s"}</span><svg class="about-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg></a></li>`;
-        }).join("")}</ul>
-        <section class="about-sec">
-          <h2>Experience</h2>
-          <ol class="xp">${S.owner.experience.map(x => `<li class="reveal">
-            <span class="xp-when">${esc(x.period)}</span>
-            <div><h3>${esc(x.role)}</h3><p class="xp-at">${esc(x.company)}${x.place ? " · " + esc(x.place) : ""}</p>
-            <ul>${x.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
-          </li>`).join("")}</ol>
-        </section>
-        <section class="about-sec">
-          <h2>Tools</h2>
-          <dl class="skills">${S.owner.skills.map(g => `<div class="reveal"><dt>${esc(g.title)}</dt><dd>${g.items.map(esc).join(", ")}</dd></div>`).join("")}</dl>
-        </section>
-        <section class="about-sec about-misc">
-          <div><h2>Education</h2><p>${esc(S.owner.education)}</p></div>
-          <div><h2>Languages</h2>${S.owner.languages.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-        </section>
-        <p class="about-cta"><a class="link" href="#/contact">Get in touch</a></p>
+    <section class="dark"><div class="ws wrap">
+      <aside class="ws-figure">${figure("", true)}</aside>
+      <div class="ws-main">
+        <header class="reveal"><h1>About</h1>
+          <p class="about-role"><strong>${esc(o.name)}</strong> · ${esc(o.role)}<br>${esc(o.headline)}</p></header>
+        <div class="reveal" style="margin-top:40px">
+          <p class="lead">${esc(o.about[0])}</p>
+          ${o.about.slice(1, -1).map(t => `<p class="about-body">${esc(t)}</p>`).join("")}
+          <blockquote class="quote">${esc(o.about.at(-1))}</blockquote>
+        </div>
+        <section class="ws-block reveal"><h2>In numbers</h2>${figures()}</section>
       </div>
-    </section>`;
+    </div></section>
+
+    <section class="light sec"><div class="wrap">
+      <div class="sec-head reveal"><h2>Career</h2><p>From warehouse admin to running the warehouse and the systems behind it.</p></div>
+      <div style="position:relative"><span class="career-line" aria-hidden="true"></span><ol class="career">${o.experience.map(x => `<li class="reveal">
+        <span class="when">${esc(x.period)}</span>
+        <div><h3>${esc(x.role)}</h3><p class="at">${esc(x.company)}${x.place ? " · " + esc(x.place) : ""}</p>
+        <ul>${x.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+      </li>`).join("")}</ol></div>
+    </div></section>
+
+    <section class="dark sec"><div class="wrap">
+      <div class="sec-head reveal"><h2>Tools and systems</h2></div>
+      <dl class="tools reveal">${o.skills.map(g => `<div><dt>${esc(g.title)}</dt><dd>${g.items.map(esc).join(", ")}</dd></div>`).join("")}</dl>
+      <div class="misc reveal" style="margin-top:clamp(64px,8vw,112px)">
+        <div><h2>Education</h2><p>${esc(o.education)}</p></div>
+        <div><h2>Languages</h2>${o.languages.map(t => `<p>${esc(t)}</p>`).join("")}</div>
+      </div>
+      <p style="margin-top:56px"><a class="btn" data-magnetic href="#/contact">Get in touch ${ARROW}</a></p>
+    </div></section>`;
   }
 
   function contact() {
     const o = S.owner;
-    const rows = [
-      o.email && `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`,
-      o.phone && `<a href="tel:${esc(o.phone.replace(/\s/g, ""))}">${esc(o.phone)}</a>`,
-      o.linkedin && `<a href="${esc(o.linkedin)}" rel="noopener">LinkedIn</a>`,
-      o.location && `<span>${esc(o.location)}</span>`
-    ].filter(Boolean);
+    const mail = s => `mailto:${o.email}?subject=${encodeURIComponent(s)}`;
+    const intents = [
+      ["Hiring", "A warehouse, operations or WMS role.", "Role opportunity"],
+      ["A project", "A system to build, a layout to design or an operation to put right.", "Project enquiry"],
+      ["Connecting", "Comparing notes on warehousing, systems or design.", "Hello from your portfolio"]
+    ];
     return `
-    <section class="wrap page contact">
-      <h1>Let's work on the whole problem.</h1>
-      <p class="lead">A system to build, a space or interface to design, or an operation to run better: often all three at once.</p>
-      ${rows.length ? `<div class="contact-rows">${rows.join("")}</div>` : `<p class="empty">Contact details are not published yet. Add them in <code>js/data.js</code> (owner.email, phone, linkedin, location).</p>`}
-    </section>`;
+    <section class="dark"><div class="wrap" style="padding-bottom:var(--sec)">
+      <header class="contact-head reveal"><h1>Let's work on the whole problem.</h1>
+        <p class="lead">Write to me about a role, a project, or just to compare notes. I read everything that comes in.</p></header>
+      ${o.email ? `<ul class="intents reveal">${intents.map(([h, t, s], i) => `<li style="--i:${i}"><a class="intent" href="${esc(mail(s))}">
+        <h2>${h}</h2><p>${t}</p><span class="go">${ARROW}</span></a></li>`).join("")}</ul>` : ""}
+      <dl class="details reveal">
+        ${o.email ? `<div><dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></dd></div>` : ""}
+        ${o.linkedin ? `<div><dt>LinkedIn</dt><dd><a href="${esc(o.linkedin)}" rel="noopener">${esc(o.linkedin.replace(/^https?:\/\/(www\.)?/, ""))}</a></dd></div>` : ""}
+        ${o.location ? `<div><dt>Based in</dt><dd>${esc(o.location)}</dd></div>` : ""}
+      </dl>
+    </div></section>`;
   }
 
   function notFound() {
-    return `<section class="wrap page"><h1>Page not found</h1><p class="lead"><a class="link" href="#/">Go to the home page</a></p></section>`;
+    return `<section class="dark"><div class="wrap page-head" style="min-height:60vh"><h1>Page not found</h1>
+      <p class="lead" style="margin-top:24px"><a class="arrow" href="#/"><span>Go to the home page</span> ${ARROW}</a></p></div></section>`;
+  }
+
+  function footer() {
+    const o = S.owner;
+    document.getElementById("foot").innerHTML = `<div class="wrap foot">
+      <a class="foot-name" href="#/">${esc(o.name)}</a>
+      <div class="foot-row">
+        <p class="foot-line">One body. Two minds. Three dimensions of expertise.</p>
+        <nav class="foot-links" aria-label="Footer">
+          ${ORDER.map(id => `<a href="#/${id}">${esc(D[id].short)}</a>`).join("")}
+          <a href="#/projects">Work</a><a href="#/about">About</a><a href="#/contact">Contact</a>
+          ${o.email ? `<a href="mailto:${esc(o.email)}">Email</a>` : ""}${o.linkedin ? `<a href="${esc(o.linkedin)}" rel="noopener">LinkedIn</a>` : ""}
+        </nav>
+      </div>
+      <p class="foot-small">© ${new Date().getFullYear()} ${esc(o.name)}</p>
+    </div>`;
   }
 
   // ---------- Router ----------
@@ -270,32 +324,47 @@
     else if (a === "contact") html = contact();
     else html = notFound();
 
+    const first = !view.dataset.ready;
     const swap = () => {
       view.innerHTML = html;
       document.body.dataset.page = key;
+      delete document.body.dataset.hover;
       document.querySelectorAll("#nav a").forEach(l => l.toggleAttribute("aria-current", l.dataset.route === key || (key === "project" && l.dataset.route === "projects")));
       document.getElementById("nav").classList.remove("open");
       document.querySelector(".menu-btn").setAttribute("aria-expanded", "false");
-      const target = D[a] && b ? document.getElementById("ws-projects") : 0;
+      const target = (D[a] && b && document.getElementById("ws-projects")) || (a === "projects" && b && document.getElementById("archive")) || 0;
       if (lenis) lenis.scrollTo(target || 0, { immediate: true, offset: -90 });
       else if (target) target.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
-      document.title = (key === "home" ? `${S.owner.name} — Personal Capability Hub` : `${view.querySelector("h1")?.textContent} — ${S.owner.name}`);
+      const h1 = view.querySelector("h1");
+      document.title = key === "home" ? `${S.owner.name} — One Body. Two Minds. Three Dimensions of Expertise.` : `${h1?.textContent} — ${S.owner.name}`;
+      // After a page change, move focus to the new title so keyboard and screen-reader users land on it.
+      if (!first && h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
       wire();
+      placeIndicator();
     };
-    // First paint: the hero plays its load sequence. Later: the views cross-fade, and the portrait
-    // glides between pages (same view-transition-name), e.g. from the hero into the workspace sidebar.
-    const first = !view.dataset.ready;
+    // First paint: the hero plays its opening. Later: views cross-fade and the portrait glides between pages.
     view.dataset.ready = 1;
     document.documentElement.classList.toggle("intro", first);
     if (first || REDUCED.matches) swap();
-    else if (document.startViewTransition) document.startViewTransition(swap).ready.catch(() => {}); // skipped transitions (hidden tab) still run swap
+    else if (document.startViewTransition) document.startViewTransition(swap).ready.catch(() => {});
     else { view.classList.add("leaving"); setTimeout(() => { swap(); view.classList.remove("leaving"); }, 200); }
+  }
+
+  // One indicator slides to the current link in the bar.
+  const ind = document.querySelector(".nav-ind");
+  function placeIndicator() {
+    const cur = document.querySelector("#nav a[aria-current]:not(.nav-cta)");
+    if (!ind || !cur || !cur.offsetWidth) { if (ind) ind.style.opacity = 0; return; }
+    ind.style.opacity = 1;
+    ind.style.width = (cur.offsetWidth - 24) + "px";
+    ind.style.transform = `translateX(${cur.offsetLeft + 12}px)`;
+    ind.style.background = D[cur.dataset.route] ? `var(--${cur.dataset.route})` : "var(--ink-l)";
   }
 
   // ---------- Behaviour after each render ----------
   function wire() {
     fitZoom();
-    // Hovering a zone or its description lights both.
+    // Hovering a zone, or the row that describes it, lights both.
     view.querySelectorAll("[data-zone]").forEach(el => {
       const on = () => document.body.dataset.hover = el.dataset.zone;
       const off = () => delete document.body.dataset.hover;
@@ -303,17 +372,17 @@
       el.addEventListener("mouseleave", off); el.addEventListener("blur", off);
     });
 
-    // Connection flow.
+    // Connection flow (tabs).
     const panel = view.querySelector(".flow-panel");
     if (panel) {
       const steps = S.connections[0].steps, nodes = [...view.querySelectorAll(".flow-node")];
       const pick = i => {
         nodes.forEach((n, j) => { n.setAttribute("aria-selected", j === i); n.tabIndex = j === i ? 0 : -1; n.classList.toggle("passed", j < i); });
         const s = steps[i];
-        panel.className = `flow-panel is-in flow-${s.d}`;
+        panel.className = `flow-panel is-in c-${s.d}`;
         panel.setAttribute("aria-labelledby", `fl-${i}`);
         panel.innerHTML = `<h3>${esc(s.label)}</h3><p>${esc(s.text)}</p>
-          ${i < steps.length - 1 ? `<button class="next neu-btn" data-next="${i + 1}">Next: ${esc(steps[i + 1].label)}</button>` : `<a class="next neu-btn" href="#/projects">See the projects</a>`}`;
+          ${i < steps.length - 1 ? `<button class="btn" data-next="${i + 1}">Next: ${esc(steps[i + 1].label)}</button>` : `<a class="btn" href="#/projects">See the work ${ARROW}</a>`}`;
         panel.querySelector("[data-next]")?.addEventListener("click", () => { pick(i + 1); nodes[i + 1].focus(); });
       };
       nodes.forEach((n, i) => {
@@ -326,19 +395,29 @@
       pick(0);
     }
 
-    // Entrance: each block rises once as it enters. Content stays visible if this never runs.
+    // Archive search: every word must match the project's title, description, tools or capabilities.
+    const q = view.querySelector("#q");
+    if (q) {
+      const items = [...view.querySelectorAll("#archive .rows > li")], out = view.querySelector("#archive .count");
+      q.addEventListener("input", () => {
+        const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+        let n = 0;
+        items.forEach(li => { const hit = words.every(w => li.dataset.q.includes(w)); li.hidden = !hit; n += hit; });
+        out.textContent = `${n} project${n === 1 ? "" : "s"}${words.length ? ` for “${q.value.trim()}”` : ""}`;
+      });
+    }
+
+    // Entrances: each block rises once as it enters. Content stays visible if this never runs.
     const items = view.querySelectorAll(".reveal");
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver(es => es.forEach(e => {
         if (e.isIntersecting) {
           e.target.classList.add("in"); io.unobserve(e.target);
-          // Once arrived, drop the entrance timing so hover and press answer at their own speed.
-          setTimeout(() => e.target.classList.remove("pre"), 1800);
+          setTimeout(() => e.target.classList.remove("pre"), 2400);
         }
-      }), { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
+      }), { rootMargin: "0px 0px -10% 0px", threshold: 0.04 });
       items.forEach(el => { el.classList.add("pre"); io.observe(el); });
-      // Siblings arriving together are staggered in reading order (cards, trio, fields).
-      view.querySelectorAll(".cards, .trio, .fields").forEach(g => [...g.children].forEach((c, i) => c.style.setProperty("--d", i * 80 + "ms")));
+      view.querySelectorAll(".work-grid, .drawings").forEach(g => [...g.children].forEach((c, i) => c.style.setProperty("--d", (i % 3) * 90 + "ms")));
     }
   }
 
@@ -346,32 +425,30 @@
     const open = document.getElementById("nav").classList.toggle("open");
     e.currentTarget.setAttribute("aria-expanded", open);
   });
-  // Workspace portrait: how far it zooms so that head and body fill the full-height frame (see .ws-figure).
+  // Workspace portrait: how far it zooms so that head and shoulders fill the full-height frame (see .ws-figure).
   function fitZoom() {
     const f = view.querySelector(".ws-figure"), fig = f && f.querySelector(".figure");
     if (fig && fig.offsetHeight) f.style.setProperty("--zoom", Math.max(1.5, f.clientHeight * .92 / fig.offsetHeight).toFixed(3));
   }
-  window.addEventListener("resize", fitZoom);
-  // Zone cards on Home: tilt toward the pointer and light the spot under it (CSS reads --mx, --my, --rx, --ry).
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches && !REDUCED.matches) {
+  window.addEventListener("resize", () => { fitZoom(); placeIndicator(); });
+  // Magnetic primary buttons: they lean a few pixels toward the pointer (pointer devices only).
+  if (FINE.matches && !REDUCED.matches) {
     let raf = 0;
     document.addEventListener("pointermove", e => {
-      const c = e.target.closest && e.target.closest(".trio-item, .pj-card");
-      if (!c) return;
+      const b = e.target.closest && e.target.closest("[data-magnetic]");
+      if (!b) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        c.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
-        c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
-        c.style.setProperty("--rx", ((.5 - y) * 7).toFixed(2) + "deg");
-        c.style.setProperty("--ry", ((x - .5) * 9).toFixed(2) + "deg");
+        const r = b.getBoundingClientRect();
+        b.style.transform = `translate(${((e.clientX - r.left) / r.width - .5) * 10}px, ${((e.clientY - r.top) / r.height - .5) * 8}px)`;
       });
     });
     document.addEventListener("pointerout", e => {
-      const c = e.target.closest && e.target.closest(".trio-item, .pj-card");
-      if (c && !c.contains(e.relatedTarget)) { cancelAnimationFrame(raf); c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); }
+      const b = e.target.closest && e.target.closest("[data-magnetic]");
+      if (b && !b.contains(e.relatedTarget)) { cancelAnimationFrame(raf); b.style.transform = ""; }
     });
   }
+  footer();
   window.addEventListener("hashchange", route);
   route();
 })();

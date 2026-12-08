@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nexapixelstudio.github.io/CV-Johanes-ST/sitemap.xml

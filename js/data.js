@@ -566,3 +566,6 @@ window.SITE = {
   const rank = id => { const i = first.indexOf(id); return i < 0 ? first.length : i; };
   window.SITE.projects.sort((a, b) => rank(a.id) - rank(b.id)); // stable: the rest keep their order
 })();
+
+// Selected work: the projects shown large on Home and at the top of Work. Every project stays in the archive.
+window.SITE.featured = ["unifyra-app", "equipment-design", "unifyra-hub", "we-count", "warehouse-layout", "kpi-scorecard"];

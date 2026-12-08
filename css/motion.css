@@ -189,30 +189,48 @@ body[data-hover="system"] .ob-arc[data-id="system"] .ob-halo, body[data-hover="c
 .sec-split { display: flex; justify-content: space-between; align-items: end; gap: 40px; flex-wrap: wrap; }
 .sec-split > p { max-width: 36ch; color: var(--soft); font-size: 16px; display: grid; gap: 18px; justify-items: start; }
 
-/* Process: four flat step cards over one progress track; the panel below holds the selected step. */
-.steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-top: 22px; }
-.steps-track { position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; background: var(--hair); overflow: hidden; }
-.steps-track span { position: absolute; inset: 0; background: linear-gradient(90deg, var(--lav), #e9e3ff); transform-origin: left; transform: scaleX(var(--step, .25)); transition: transform .8s var(--ease-expo); }
+/* Process: four stations on one line, like a conveyor. A packet rides to the selected station; the panel
+   below states what happens there. Autoplays (timer bar) until the visitor picks a step. */
+.steps { --gap: 24px; --i: 0; --n: 4; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.steps-track { position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--hair); }
+.steps-track span { position: absolute; inset: 0; background: var(--lav); transform-origin: left; transform: scaleX(calc((var(--i) + .04) / var(--n))); transition: transform .9s var(--ease-expo); }
+.steps-packet {
+  position: absolute; top: 5px; left: 0; width: 34px; height: 6px; border-radius: 3px; background: #fff; pointer-events: none;
+  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--lav) 70%, transparent);
+  transform: translateX(calc((100cqw + var(--gap)) * var(--i) / var(--n) + 26px)); transition: transform .9s var(--ease-expo);
+}
+.steps { container-type: inline-size; }
 .step {
-  display: grid; align-content: start; gap: 10px; min-height: 150px; padding: 22px; border-radius: 14px; text-align: left;
-  background: var(--card); border: 1px solid var(--hair); color: var(--ink); font: inherit; cursor: pointer;
-  transition: background .3s, border-color .3s, transform .5s var(--ease-expo);
+  --tone: var(--lav); position: relative; display: grid; align-content: start; gap: 12px; padding: 40px 0 0; text-align: left;
+  background: none; border: 0; border-radius: 0; color: var(--muted); font: inherit; cursor: pointer; min-height: 0;
 }
-.step:hover { background: var(--card-hover); border-color: var(--edge); transform: translateY(-3px); }
-.step-n { font-size: 13px; color: var(--muted); }
-.step-label { font-size: 19px; font-weight: 500; letter-spacing: -.02em; line-height: 1.25; }
-.step .dot { margin-top: auto; }
-.step[aria-selected="true"] { background: var(--card-hover); border-color: color-mix(in srgb, var(--lav) 55%, transparent); }
-.step[aria-selected="true"] .step-n { color: var(--lav); }
+.step-system { --tone: var(--sys); } .step-creative { --tone: var(--cre); } .step-operations { --tone: var(--ops); }
+.step-node { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--ground); border: 2px solid var(--tone); transition: transform .4s var(--ease-expo), background .3s; }
+.step-node::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--tone); opacity: 0; }
+.step.passed .step-node { background: var(--tone); }
+.step[aria-selected="true"] .step-node { background: var(--tone); transform: scale(1.15); }
+.step[aria-selected="true"] .step-node::after { animation: node-ping 2s var(--ease-out) infinite; }
+@keyframes node-ping { from { transform: scale(.6); opacity: .7; } to { transform: scale(1.5); opacity: 0; } }
+.step-label { font-size: clamp(20px, 1.9vw, 28px); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; transition: color .3s; }
+.step:hover, .step[aria-selected="true"] { color: var(--ink); }
+.step:hover .step-node { transform: scale(1.2); }
+.step .dot { color: var(--soft); }
+.step-timer { display: block; height: 2px; margin-top: 6px; background: var(--hair); opacity: 0; transition: opacity .3s; overflow: hidden; }
+.step-timer span { display: block; height: 100%; background: var(--tone); transform: scaleX(0); transform-origin: left; }
+.steps.auto .step[aria-selected="true"] .step-timer { opacity: 1; }
+.steps.auto .step[aria-selected="true"] .step-timer span { animation: step-timer 5.5s linear forwards; }
+.steps.paused .step-timer span, .steps:hover .step-timer span { animation-play-state: paused !important; }
+@keyframes step-timer { to { transform: scaleX(1); } }
 .process .flow-panel {
-  margin-top: 16px; padding: clamp(24px, 3vw, 40px); border-radius: 14px; border: 1px solid var(--hair); background: var(--card); color: var(--ink);
-  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px; align-items: start; min-height: 0; box-shadow: none;
+  --tone: var(--lav); position: relative; overflow: hidden; margin-top: 48px; padding: clamp(28px, 3.6vw, 52px) clamp(28px, 3.6vw, 52px) clamp(28px, 3.6vw, 52px) clamp(36px, 4.2vw, 60px);
+  border-radius: 16px; border: 0; background: var(--card); color: var(--ink);
+  display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px; align-items: center; min-height: 220px; box-shadow: none;
 }
-.process .flow-panel::before { display: none; }
-.step-of { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-.process .flow-panel h3 { font-size: clamp(24px, 2.2vw, 32px); font-weight: 500; margin-bottom: 12px; }
-.step-text { color: var(--soft); font-size: 18px; line-height: 1.55; max-width: 56ch; }
-.step-btns { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-top: 24px; }
+.process .flow-panel::before { display: block; content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone); }
+.flow-panel.flow-system { --tone: var(--sys); } .flow-panel.flow-creative { --tone: var(--cre); } .flow-panel.flow-operations { --tone: var(--ops); }
+.step-text { color: var(--ink); font-size: clamp(22px, 2.5vw, 36px); line-height: 1.25; letter-spacing: -.025em; font-weight: 500; max-width: 32ch; }
+.step-side { display: grid; gap: 22px; justify-items: start; }
+.step-btns { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
 
 /* Selected work: picture first, then title, a line of description, disciplines and year. */
 .works-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 56px clamp(20px, 3vw, 40px); align-items: start; }
@@ -352,8 +370,8 @@ body[data-hover="system"] .ob-arc[data-id="system"] .ob-halo, body[data-hover="c
   .hero { grid-template-columns: 1fr; padding-top: 120px; gap: 24px; }
   .hero-figure { max-width: 460px; justify-self: center; }
   .hero-orbit { width: 124%; top: 46%; }
-  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .process .flow-panel { grid-template-columns: 1fr; gap: 12px; }
+  .steps { --gap: 16px; }
+  .process .flow-panel { grid-template-columns: 1fr; gap: 28px; align-items: start; }
   .works-grid { grid-template-columns: 1fr 1fr; }
   .work, .work-0, .work-1, .work-2, .work-3, .work-4 { grid-column: auto; margin-top: 0; }
   .work-0, .work-4 { grid-column: 1 / -1; }
@@ -365,9 +383,15 @@ body[data-hover="system"] .ob-arc[data-id="system"] .ob-halo, body[data-hover="c
   .hero h1 { font-size: clamp(34px, 10.6vw, 56px); }
   .hero h1 .line, .js.intro .hero h1 [data-line] { display: inline; transform: none; animation: none; overflow: visible; } /* let the sentence flow on a narrow screen */
   .hero-shade { width: 140%; left: -40%; }
-  .steps { gap: 10px; }
-  .step { min-height: 130px; padding: 18px; }
-  .step-label { font-size: 17px; }
+  .steps { grid-template-columns: 1fr; gap: 0; padding-left: 36px; }
+  .steps-track { left: 7px; right: auto; top: 8px; bottom: 60px; width: 2px; height: auto; }
+  .process .flow-panel { margin-top: 16px; min-height: 0; }
+  .steps-track span { transform-origin: top; transform: scaleY(calc((var(--i) + .04) / (var(--n) - 1))); }
+  .steps-packet { display: none; }
+  .spine { display: none; } /* the stations run down the left here; the spine would have to cross the heading */
+  .step { padding: 0 0 26px; gap: 8px; }
+  .step-node { left: -36px; top: 4px; }
+  .step-label { font-size: 21px; }
   .works-grid { grid-template-columns: 1fr; }
   .work-media, .work-4 .work-media { aspect-ratio: 4 / 3; }
   .dims-stage { aspect-ratio: 4 / 3; }

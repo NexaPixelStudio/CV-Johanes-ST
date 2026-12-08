@@ -3,7 +3,7 @@
 //   the portrait, with glowing packets travelling along them;
 // - orbit: rings, a dial and one arc per discipline that lights up with its zone on the portrait;
 // - lens: under a fine pointer, a hidden floor plan of rack rows and brighter lanes shows around it;
-// - spine: one lane leaves the orbit and draws itself down into the process steps as the page scrolls.
+// - spine: one lane leaves the orbit and draws itself down into the process stations as the page scrolls.
 // Plain SVG and CSS. Paths are computed once per resize, never per frame; animations pause off screen.
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 const f = n => n.toFixed(1);
@@ -139,21 +139,26 @@ export function start(hero) {
       ${ds.map(d => `<path class="lens-rt" d="${d}"/>`).join("")}
     </svg>`;
 
-    // Spine: from the bottom of the orbit, down beside the heading, along to the start of the steps track.
+    // Spine: from the bottom of the orbit, straight down into the line of process stations.
     if (spine) {
       const pr = proc.getBoundingClientRect(), steps = proc.querySelector(".steps"), head = proc.querySelector(".sec-head");
       if (steps && head) {
-        const sr = steps.getBoundingClientRect(), hd = head.getBoundingClientRect();
+        // Offsets, not rects: the steps may still be mid-reveal (translated) when this runs.
         const sx = hr.left + cx - pr.left, sy = Math.min(hr.top + cy + Rout, hr.bottom) - pr.top;
-        const yh = (hd.bottom + sr.top) / 2 - pr.top, x0 = sr.left - pr.left, yt = sr.top - pr.top + 1, xr = sr.right - pr.left;
+        const sl = steps.offsetLeft, yt = steps.offsetTop + 8, xr = sl + steps.offsetWidth - 2;
+        const nodes = [...steps.querySelectorAll(".step-node")].map(n => sl + n.parentElement.offsetLeft + n.offsetLeft + 8);
         const hb = blockers([head.querySelector("h2")], pr.left, pr.top);
-        let p = [[sx, sy], [sx, yh], [x0, yh], [x0, yt]];
-        if (!clear(p, hb)) p = [[sx, sy], [sx, sy + 28], [xr, sy + 28], [xr, yh], [x0, yh], [x0, yt]];
+        // Straight down into the line of stations; beside a heading that is in the way, along the right edge.
+        let p = [[sx, sy], [sx, yt]];
+        const near = nodes.find(x => Math.abs(x - sx) < 70); // land on a station rather than just beside one
+        if (near !== undefined) p = [[sx, sy], [sx, yt - 44], [near, yt - 44], [near, yt]];
+        if (!clear(p, hb) || sx > xr) p = [[sx, sy], [sx, sy + 28], [xr, sy + 28], [xr, yt]];
+        const [jx] = p[p.length - 1];
         const top = Math.min(sy, 0) - 10;
         spine.style.cssText = `top:${f(top)}px;height:${f(yt - top + 10)}px`;
         spine.innerHTML = `<svg ${NS} viewBox="0 ${f(top)} ${f(pr.width)} ${f(yt - top + 10)}" preserveAspectRatio="none">
           <path class="sp" d="${lane(p, 22)}" pathLength="1"/><path class="sp-pk" d="${lane(p, 22)}" pathLength="1"/>
-          <circle class="sp-end" cx="${f(x0)}" cy="${f(yt)}" r="4"/></svg>`;
+          <circle class="sp-end" cx="${f(jx)}" cy="${f(yt)}" r="4"/></svg>`;
         spineBox = { a: sy, b: yt };
         onScroll();
       }

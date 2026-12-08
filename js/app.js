@@ -104,11 +104,12 @@
       <header class="sec-head reveal"><p class="kicker">How I work</p>
         <h2>One problem, <em>four steps</em></h2></header>
       <div class="steps reveal" role="tablist" aria-label="${esc(flow.title)}: how one problem moves through the three disciplines">
-        <span class="steps-track" aria-hidden="true"><span></span></span>
+        <span class="steps-track" aria-hidden="true"><span></span></span><span class="steps-packet" aria-hidden="true"></span>
         ${flow.steps.map((s, i) => `<button class="step step-${s.d}" role="tab" id="fl-${i}" aria-controls="flow-panel" aria-selected="${i === 0}" data-i="${i}">
-          <span class="step-n">Step ${i + 1}</span>
+          <span class="step-node" aria-hidden="true"></span>
           <span class="step-label">${esc(s.label)}</span>
           <span class="dot dot-${s.d}">${esc(D[s.d].short)}</span>
+          <span class="step-timer" aria-hidden="true"><span></span></span>
         </button>`).join("")}
       </div>
       <div class="flow-panel reveal" id="flow-panel" role="tabpanel" aria-live="polite"></div>
@@ -337,26 +338,36 @@
     // Connection flow.
     const panel = view.querySelector(".flow-panel");
     if (panel) {
-      const steps = S.connections[0].steps, nodes = [...view.querySelectorAll(".step")];
+      const steps = S.connections[0].steps, nodes = [...view.querySelectorAll(".step")], track = view.querySelector(".steps");
+      let cur = 0;
       const pick = i => {
-        nodes.forEach((n, j) => { n.setAttribute("aria-selected", j === i); n.tabIndex = j === i ? 0 : -1; n.classList.toggle("passed", j <= i); });
-        view.querySelector(".steps")?.style.setProperty("--step", (i + 1) / steps.length);
+        cur = i;
+        nodes.forEach((n, j) => { n.setAttribute("aria-selected", j === i); n.tabIndex = j === i ? 0 : -1; n.classList.toggle("passed", j < i); });
+        track.style.setProperty("--i", i);
+        track.style.setProperty("--n", steps.length);
         const s = steps[i];
         panel.className = `flow-panel is-in flow-${s.d}`;
         panel.setAttribute("aria-labelledby", `fl-${i}`);
-        panel.innerHTML = `<div><p class="step-of">Step ${i + 1} of ${steps.length}</p><h3>${esc(s.label)}</h3><span class="dot dot-${s.d}">${esc(D[s.d].name)}</span></div>
-          <div><p class="step-text">${esc(s.text)}</p>
+        panel.innerHTML = `<p class="step-text">${esc(s.text)}</p>
+          <div class="step-side"><span class="dot dot-${s.d}">${esc(D[s.d].name)}</span>
           <div class="step-btns">${i < steps.length - 1 ? `<button class="btn" data-next="${i + 1}">Next step</button>` : `<a class="btn" href="#/projects">See the projects</a>`}
           ${i ? `<button class="btn-text" data-next="0">Start over</button>` : ""}</div></div>`;
-        panel.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => { const j = +b.dataset.next; pick(j); nodes[j].focus(); }));
+        panel.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => { stop(); const j = +b.dataset.next; pick(j); nodes[j].focus(); }));
       };
+      // Autoplay: the timer bar under the selected step runs (CSS), and when it ends the next step is picked.
+      // It pauses off screen and under the pointer, and stops for good once the visitor picks a step.
+      const stop = () => { track.classList.remove("auto"); panel.setAttribute("aria-live", "polite"); }; // quiet while it plays on its own
+      track.addEventListener("animationend", e => { if (e.target.parentElement?.classList.contains("step-timer") && track.classList.contains("auto")) pick((cur + 1) % steps.length); });
+      new IntersectionObserver(([e]) => track.classList.toggle("paused", !e.isIntersecting), { threshold: .35 }).observe(track);
       nodes.forEach((n, i) => {
-        n.addEventListener("click", () => pick(i));
+        n.addEventListener("click", () => { stop(); pick(i); });
         n.addEventListener("keydown", e => {
           const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-          if (k) { e.preventDefault(); const j = (i + k + nodes.length) % nodes.length; pick(j); nodes[j].focus(); }
+          if (k) { e.preventDefault(); stop(); const j = (i + k + nodes.length) % nodes.length; pick(j); nodes[j].focus(); }
         });
       });
+      track.classList.add("auto", "paused");
+      panel.setAttribute("aria-live", "off");
       pick(0);
     }
 

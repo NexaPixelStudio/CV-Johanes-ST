@@ -348,17 +348,32 @@
         const s = steps[i];
         panel.className = `flow-panel is-in flow-${s.d}`;
         panel.setAttribute("aria-labelledby", `fl-${i}`);
-        panel.innerHTML = `<p class="step-text">${esc(s.text)}</p>
-          <div class="step-side"><span class="dot dot-${s.d}">${esc(D[s.d].name)}</span>
-          <div class="step-btns">${i < steps.length - 1 ? `<button class="btn" data-next="${i + 1}">Next step</button>` : `<a class="btn" href="#/projects">See the projects</a>`}
-          ${i ? `<button class="btn-text" data-next="0">Start over</button>` : ""}</div></div>`;
-        panel.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => { stop(); const j = +b.dataset.next; pick(j); nodes[j].focus(); }));
+        const proof = (s.projects || []).map(id => S.projects.find(p => p.id === id)).filter(Boolean);
+        panel.innerHTML = `<div class="step-main">
+            <span class="dot dot-${s.d}">${esc(D[s.d].name)}</span>
+            <p class="step-text">${esc(s.text)}</p>
+            <div class="step-nav">
+              <button class="step-arrow" data-next="${(i - 1 + steps.length) % steps.length}" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <button class="step-arrow" data-next="${(i + 1) % steps.length}" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              <span class="step-where">Next: ${esc(steps[(i + 1) % steps.length].label)}</span>
+            </div>
+          </div>
+          ${proof.length ? `<div class="step-proof"><h3>Where I did this</h3><div class="ev-list">${proof.map((p, k) => `<a class="ev" href="#/project/${esc(p.id)}" style="--k:${k}">
+            <span class="ev-media">${shot(p)}</span>
+            <span class="ev-body"><span class="ev-title">${esc(p.title)} ${ARROW}</span><span class="ev-desc">${esc(p.description)}</span></span>
+          </a>`).join("")}</div></div>` : ""}`;
+        panel.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => {
+          const lab = b.getAttribute("aria-label");
+          stop(); pick(+b.dataset.next);
+          panel.querySelector(`[aria-label="${lab}"]`)?.focus({ preventScroll: true }); // the panel was redrawn; keep focus on the same arrow
+        }));
       };
       // Autoplay: the timer bar under the selected step runs (CSS), and when it ends the next step is picked.
       // It pauses off screen and under the pointer, and stops for good once the visitor picks a step.
       const stop = () => { track.classList.remove("auto"); panel.setAttribute("aria-live", "polite"); }; // quiet while it plays on its own
       track.addEventListener("animationend", e => { if (e.target.parentElement?.classList.contains("step-timer") && track.classList.contains("auto")) pick((cur + 1) % steps.length); });
       new IntersectionObserver(([e]) => track.classList.toggle("paused", !e.isIntersecting), { threshold: .35 }).observe(track);
+      panel.addEventListener("pointerdown", stop); // someone reading or tapping the panel should not have it change under them
       nodes.forEach((n, i) => {
         n.addEventListener("click", () => { stop(); pick(i); });
         n.addEventListener("keydown", e => {

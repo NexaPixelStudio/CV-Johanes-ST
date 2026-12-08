@@ -152,11 +152,12 @@ window.SITE = {
   connections: [
     {
       title: "Inventory accuracy",
+      // Each step lists the projects where that step was actually done (ids from projects below).
       steps: [
-        { d: "operations", label: "Warehouse problem", text: "An inventory accuracy problem occurs." },
-        { d: "system", label: "System solution", text: "Develop a WMS with bin location tracking, barcode scanning, cycle counting and stock adjustment workflows." },
-        { d: "creative", label: "Creative solution", text: "Design a clear and intuitive interface, dashboards, visual indicators and operational user experiences." },
-        { d: "operations", label: "Operational result", text: "More controlled inventory, better visibility, faster workflows and measurable operational performance." }
+        { d: "operations", label: "Warehouse problem", text: "An inventory accuracy problem occurs.", projects: ["sop-warehouse", "demand-planning", "floor-plan"] },
+        { d: "system", label: "System solution", text: "Develop a WMS with bin location tracking, barcode scanning, cycle counting and stock adjustment workflows.", projects: ["we-count", "brancheeline-wms2", "bin-transfer"] },
+        { d: "creative", label: "Creative solution", text: "Design a clear and intuitive interface, dashboards, visual indicators and operational user experiences.", projects: ["unifyra-design", "bcl-wms", "knowledge-base"] },
+        { d: "operations", label: "Operational result", text: "More controlled inventory, better visibility, faster workflows and measurable operational performance.", projects: ["kpi-scorecard", "unifyra-app", "warehouse-layout"] }
       ]
     }
   ],
